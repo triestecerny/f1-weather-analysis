@@ -1,5 +1,7 @@
 """Reusable figures for the F1 weather project."""
 
+
+
 from __future__ import annotations
 
 import matplotlib.pyplot as plt
