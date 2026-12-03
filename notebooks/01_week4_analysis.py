@@ -22,8 +22,18 @@ FIGURES = ROOT / "reports" / "figures"
 PROCESSED.mkdir(parents=True, exist_ok=True)
 FIGURES.mkdir(parents=True, exist_ok=True)
 
-laps = pd.read_csv(RAW / "openf1_race_laps.csv")
-weather = pd.read_csv(RAW / "openf1_race_weather.csv")
+LAPS_FILE = RAW / "openf1_race_laps.csv"
+WEATHER_FILE = RAW / "openf1_race_weather.csv"
+if not LAPS_FILE.exists() or not WEATHER_FILE.exists():
+    raise FileNotFoundError(
+        "OpenF1 files are missing. From the project root, run:\n"
+        'uv run python -c "from f1_weather import download_race_data; '
+        'download_race_data([2023])"\n'
+        f"Expected: {LAPS_FILE} and {WEATHER_FILE}"
+    )
+
+laps = pd.read_csv(LAPS_FILE)
+weather = pd.read_csv(WEATHER_FILE)
 analysis = calculate_overtake(build_analysis_table(laps, weather))
 analysis.to_csv(PROCESSED / "race_laps_weather.csv", index=False)
 race_position_summary(analysis).to_csv(PROCESSED / "driver_race_summary.csv", index=False)
