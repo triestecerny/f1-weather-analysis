@@ -1,6 +1,6 @@
 # F1 and the Weather
 
-Reusable tools for exploring how race weather relates to lap-by-lap position changes. The package currently uses OpenF1's historical endpoints (coverage from 2023 onward) so the data download is reproducible without credentials. See the [OpenF1 API documentation](https://openf1.org/docs/) for endpoint details.
+Reusable tools for exploring how race weather relates to lap-by-lap position changes. The package uses OpenF1 for race timing and trackside weather, plus Open-Meteo's Historical Weather API for an independent hourly weather dataset. The public historical endpoints do not require API keys for non-commercial use. Open-Meteo weather is a model-based estimate for the circuit area, not a trackside observation.
 
 ## Set up
 
@@ -19,6 +19,14 @@ python -c "from f1_weather import download_race_data; download_race_data(range(2
 ```
 
 OpenF1 data collection is session-by-session and can take several minutes. To limit the scope while developing, try one year, e.g. `download_race_data([2023])`. The API currently documents historical coverage beginning in 2023; use other sources such as FastF1 for older seasons.
+
+Download the second weather dataset using race dates and circuit coordinates in the raw archive:
+
+```bash
+python -c "from f1_weather import download_historical_weather; download_historical_weather(start_year=2023, end_year=2025)"
+```
+
+This writes `data/raw/open_meteo_race_weather.csv`, with hourly temperature, precipitation, rain, wind speed, and wind gusts for each race day. It uses the existing `requests` and `pandas` dependencies; no Open-Meteo client package or API key is needed. Start with a single season if you want a smaller initial download.
 
 ## Build the analysis table
 
@@ -55,6 +63,7 @@ The weather model is exploratory and estimates association, not causation. Compa
 ## Package modules
 
 - `acquisition.py`: download race sessions, lap timing, and weather.
+- `open_meteo.py`: download hourly historical weather for race dates and circuit coordinates.
 - `cleaning.py`: normalize fields and types.
 - `pipeline.py`: align lap rows with the nearest weather observation in the same session.
 - `metrics.py`: lap position changes, driver/race summaries, and wet/dry summaries.
