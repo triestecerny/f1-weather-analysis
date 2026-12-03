@@ -33,7 +33,8 @@ def download_race_data(years=range(2023, 2026), output_dir="data/raw", pause=0.1
     laps_frames, weather_frames = [], []
     for _, session in sessions.iterrows():
         key = int(session["session_key"])
-        metadata = {"season": int(session["year"]), "event": session.get("meeting_name"), "session_key": key,
+        event_name = session.get("meeting_name") or session.get("circuit_short_name") or f"session_{key}"
+        metadata = {"season": int(session["year"]), "event": event_name, "session_key": key,
                     "circuit_short_name": session.get("circuit_short_name")}
         try:
             laps = _get("laps", {"session_key": key})
@@ -44,23 +45,29 @@ def download_race_data(years=range(2023, 2026), output_dir="data/raw", pause=0.1
             continue
         # Lap timing has no position field. Position is a separate event stream;
         # align its observations to each lap boundary before calculating changes.
-        if not positions.empty:
-            positions = positions.sort_values("date").copy()
-            positions["date"] = pd.to_datetime(positions["date"], utc=True)
+        if "date_start" in laps:
             laps["date_start"] = pd.to_datetime(laps["date_start"], utc=True, errors="coerce")
+        if not positions.empty and "date_start" in laps:
+            positions = positions.copy()
+            positions["date"] = pd.to_datetime(positions["date"], utc=True, errors="coerce")
+            positions = positions.dropna(subset=["date", "position"])
             position_rows = []
             for driver, driver_laps in laps.groupby("driver_number"):
                 driver_positions = positions.loc[positions["driver_number"].eq(driver)].sort_values("date")
-                if driver_positions.empty:
-                    driver_laps = driver_laps.copy()
-                    driver_laps["position"] = pd.NA
+                driver_laps = driver_laps.copy()
+                driver_laps["position"] = pd.NA
+                valid_times = driver_laps["date_start"].notna()
+                if driver_positions.empty or not valid_times.any():
                     position_rows.append(driver_laps)
                 else:
-                    position_rows.append(pd.merge_asof(
-                        driver_laps.sort_values("date_start"), driver_positions[["date", "position"]],
+                    valid_laps = driver_laps.loc[valid_times].drop(columns=["position"], errors="ignore").sort_values("date_start")
+                    joined = pd.merge_asof(
+                        valid_laps, driver_positions[["date", "position"]].sort_values("date"),
                         left_on="date_start", right_on="date", direction="backward",
                         tolerance=pd.Timedelta("10min"),
-                    ))
+                    )
+                    driver_laps.loc[valid_times, "position"] = joined["position"].to_numpy()
+                    position_rows.append(driver_laps)
             laps = pd.concat(position_rows, ignore_index=True)
         for frame in (laps, weather):
             for column, value in metadata.items():
