@@ -12,3 +12,4 @@ data/raw/*
 data/processed/*
 !data/processed/.gitkeep
 reports/figures/*
+archive/
