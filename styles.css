@@ -1,0 +1,97 @@
+
+/*-- scss:rules --*/
+/* Formula 1 inspired editorial theme */
+:root {
+  --f1-red: #e10600;
+  --f1-dark: #15151e;
+  --f1-slate: #2b2d42;
+  --f1-light: #f8f9fa;
+}
+
+.hero-banner {
+  background: linear-gradient(135deg, #15151e 0%, #2b2d42 100%);
+  color: #ffffff;
+  padding: 2.5rem 2rem;
+  border-radius: 12px;
+  border-left: 6px solid var(--f1-red);
+  margin-bottom: 2rem;
+}
+
+.hero-banner h1 {
+  color: #ffffff;
+  margin-top: 0;
+  font-weight: 800;
+}
+
+.hero-banner p {
+  color: #e2e8f0;
+  font-size: 1.1rem;
+  margin-bottom: 1.25rem;
+}
+
+.btn-f1 {
+  display: inline-block;
+  background-color: var(--f1-red);
+  color: #ffffff !important;
+  font-weight: 600;
+  padding: 0.55rem 1.1rem;
+  border-radius: 6px;
+  text-decoration: none;
+  margin-right: 0.6rem;
+  margin-bottom: 0.5rem;
+}
+
+.btn-f1:hover {
+  background-color: #b80500;
+}
+
+.btn-outline-light {
+  display: inline-block;
+  border: 1.5px solid #ffffff;
+  color: #ffffff !important;
+  font-weight: 600;
+  padding: 0.5rem 1.05rem;
+  border-radius: 6px;
+  text-decoration: none;
+  margin-right: 0.6rem;
+  margin-bottom: 0.5rem;
+}
+
+.btn-outline-light:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0 2rem 0;
+}
+
+.stat-card {
+  background: var(--f1-light);
+  border: 1px solid #e2e8f0;
+  border-top: 4px solid var(--f1-red);
+  border-radius: 8px;
+  padding: 1rem 1.2rem;
+}
+
+.stat-card .stat-value {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--f1-dark);
+  line-height: 1.2;
+}
+
+.stat-card .stat-label {
+  font-size: 0.9rem;
+  color: #475569;
+  margin-top: 0.25rem;
+}
+.hero-banner code {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  color: #ff8a80 !important;
+  font-weight: 700;
+}

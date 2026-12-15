@@ -1,8 +1,10 @@
+import base64
 from pathlib import Path
 
 import altair as alt
 import pandas as pd
 import streamlit as st
+from PIL import Image
 
 from f1_weather import (
     build_analysis_table,
@@ -16,6 +18,7 @@ from f1_weather import (
 ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw"
 PROCESSED = ROOT / "data" / "processed"
+ASSETS = ROOT / "assets"
 
 # Team palette
 TEAM_COLORS = {
@@ -79,7 +82,7 @@ DEFAULT_DRIVER_INFO: dict[int, tuple[str, str]] = {
     61: ("Hirakawa", "McLaren 2"),
     63: ("Russell", "Mercedes 2"),
     77: ("Bottas", "Sauber"),
-    81: ("Piastri", "McLaren 2"),
+    81: ("Piastri", "McLaren"),
     87: ("Bearman", "Haas"),
 }
 
@@ -143,6 +146,42 @@ def resolve_driver(driver_id, season=None) -> tuple[str, str]:
         return f"Driver #{num}", "#94a3b8"
 
     return f"{surname} (#{num})", TEAM_COLORS.get(team_key, "#94a3b8")
+
+
+def is_animated_gif(path: Path) -> bool:
+    try:
+        with Image.open(path) as im:
+            return im.format == "GIF" and getattr(im, "n_frames", 1) > 1
+    except Exception:
+        return False
+
+
+def find_driver_gif(driver_label: str | None) -> Path | None:
+    if not driver_label or not ASSETS.exists():
+        return None
+    slug = driver_label.lower().split(" (#")[0].strip()
+    matches = sorted(
+        p
+        for p in ASSETS.iterdir()
+        if p.is_file()
+        and p.suffix.lower() == ".gif"
+        and slug in p.stem.lower()
+        and is_animated_gif(p)
+    )
+    if matches:
+        return matches[0]
+    fallback = ASSETS / "winner.gif"
+    return fallback if fallback.exists() and is_animated_gif(fallback) else None
+
+
+def render_gif_html(gif_path: Path, width: int = 260) -> None:
+    encoded = base64.b64encode(gif_path.read_bytes()).decode("ascii")
+    st.markdown(
+        f'<div style="display:flex;justify-content:center;">'
+        f'<img src="data:image/gif;base64,{encoded}" width="{width}" style="border-radius:8px;" />'
+        f"</div>",
+        unsafe_allow_html=True,
+    )
 
 
 @st.cache_data
@@ -514,6 +553,16 @@ with tab_driver:
 
             trace_chart = alt.layer(*layers).properties(height=540)
             st.altair_chart(trace_chart, use_container_width=True)
+
+            winner_gif = find_driver_gif(race_winner)
+            if winner_gif is not None:
+                _, center_col, _ = st.columns([1, 1.4, 1])
+                with center_col:
+                    st.markdown(
+                        f'<p style="text-align:center;font-weight:600;">🥇 P1 — {race_winner}</p>',
+                        unsafe_allow_html=True,
+                    )
+                    render_gif_html(winner_gif, width=260)
 
 with tab_overview:
     col_left, col_right = st.columns(2)

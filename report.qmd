@@ -1,0 +1,56 @@
+---
+title: "Technical Report"
+subtitle: "Track Weather and Lap-by-Lap Position Volatility in Formula 1 (2023–2026)"
+author:
+  - "Trieste Cerny"
+  - "Sarah Cerny"
+date: "December 16, 2026"
+---
+
+## 1. Motivating Question & Scope
+
+Wet races are widely viewed as Formula 1's most unpredictable events. When rain hits a circuit, grip levels drop, tire compound choices diverge, and driver skill plays a larger role relative to pure aerodynamic efficiency. At the same time, wet races frequently feature Virtual Safety Cars, full Safety Cars, pit-lane congestion, and mechanical or crash retirements—all of which also shift race classifications.
+
+This project investigates:
+
+> **How do recorded rain and track temperature relate to lap-to-lap driver position changes across Formula 1 Grand Prix races from 2023 to 2026, and which circuits exhibit the highest position volatility?**
+
+### Unit of Observation & Outcome Definition
+* **Unit of observation:** One **driver-lap** (`session_key`, `driver_id`, `lap_number`), yielding **104,130 driver-laps** across **93 Grand Prix races** from the `2023`, `2024`, `2025`, and `2026` seasons.
+* **Primary outcome (`positions_gained` and `overtakes`):** Because public lap timing tables record classification rank at the end of each lap rather than telemetry-verified on-track passes, we define `positions_gained` as $\text{position}_{t-1} - \text{position}_t$ (positive when a driver moves forward) and `overtakes` as $\vert{}\text{position}_{t-1} - \text{position}_t\vert{}$ (total rank movement on that lap).
+
+---
+
+## 2. Data Acquisition, Preparation & Ethics
+
+### Data Sources & Custom Curation
+No single public table joins lap-by-lap Formula 1 race classifications with synchronized trackside weather sensors across multiple seasons. We built a custom, reproducible acquisition pipeline in `f1_weather`:
+
+1. **OpenF1 API (`f1_weather.acquisition`):** Queries `/v1/sessions` (`session_type="Race"`), `/v1/laps`, `/v1/position`, and `/v1/weather` across `2023–2026` (collected December 2026). The downloader handles missing/unreleased endpoints gracefully and records `session_key`, `season`, `event` (`circuit_short_name`), and UTC timestamps.
+2. **Open-Meteo Historical Weather API (`f1_weather.open_meteo`):** Provides circuit-coordinate meteorological validation and external weather context (`rain`, temperature, wind) for Grand Prix dates.
+3. **As-Of Temporal Alignment (`f1_weather.cleaning` & `f1_weather.pipeline`):** Weather sensors sample at ~1-minute intervals whereas lap completions occur every ~70–110 seconds. Using `pandas.merge_asof(..., direction="backward")` grouped by `session_key`, each driver-lap is matched to the **most recent weather observation at or before** that lap's timestamp, preventing temporal look-ahead bias.
+
+### Data Quality Decisions & Snapshot Storage
+* **Lap 1 & Missing Position Handling:** Opening laps lack a prior lap rank (`position_{t-1}`), and incomplete out-laps or pit-lane retirements can contain missing timestamps. Rows with missing lap positions are excluded from lag differences rather than imputed so artificial rank jumps are not invented.
+* **Lightweight Reproducible Snapshot:** Raw API pulls total >40 MB and are excluded from Git tracking; a compressed analysis snapshot (`data/processed/race_laps_weather.csv.gz`, ~4 MB) is committed so any user or grader can reproduce every figure and model offline immediately.
+
+### Ethics & Source Restrictions
+* **Public Non-Personal Telemetry:** All data come from public motorsports timing and weather APIs ([OpenF1](https://openf1.org/) and [Open-Meteo](https://open-meteo.com/)) with no private user records or PII.
+* **Analytical Transparency:** We explicitly distinguish *lap-to-lap rank shifts* from confirmed on-track overtakes so readers do not over-interpret pit-stop shuffles as wheel-to-wheel passes.
+
+---
+
+## 3. Exploratory Analysis & Visualizations
+
+```{python}
+#| label: load-data
+import pandas as pd
+from f1_weather import (
+    fit_weather_model,
+    plot_circuit_overtakes,
+    plot_weather_impact,
+    weather_comparison,
+)
+
+df = pd.read_csv("data/processed/race_laps_weather.csv.gz")
+print(f"Loaded {len(df):,} driver-laps across {df['session_key'].nunique()} races ({sorted(df['season'].dropna().unique().tolist())}).")

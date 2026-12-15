@@ -1,0 +1,46 @@
+project:
+  type: website
+  output-dir: docs
+
+website:
+  title: "F1 and the Weather"
+  description: "Investigating how track weather relates to lap-level position changes in Formula 1 (2023–2026)"
+  repo-url: https://github.com/triestecerny/f1-weather-analysis
+  repo-actions: [source, issue]
+  navbar:
+    background: "#15151E"
+    foreground: "#FFFFFF"
+    left:
+      - href: index.qmd
+        text: Overview
+      - href: report.qmd
+        text: Technical Report
+      - href: reference.qmd
+        text: Package Reference
+      - href: tutorial.qmd
+        text: Tutorial
+    right:
+      - icon: github
+        href: https://github.com/triestecerny/f1-weather-analysis
+        aria-label: GitHub Repository
+  page-footer:
+    left: "STAT 386 Final Project — Trieste Cerny & Sarah Cerny (Fall 2026)"
+    right:
+      - text: "GitHub Repository"
+        href: https://github.com/triestecerny/f1-weather-analysis
+
+format:
+  html:
+    theme:
+      - cosmo
+      - styles.css
+    toc: true
+    toc-depth: 3
+    code-fold: show
+    code-tools: true
+    smooth-scroll: true
+
+execute:
+  freeze: auto
+  warning: false
+  message: false

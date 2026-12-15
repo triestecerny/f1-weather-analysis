@@ -1,0 +1,76 @@
+---
+title: "F1 and the Weather"
+subtitle: "How Track Rain and Temperature Relate to Lap-by-Lap Position Changes (2023–2026)"
+page-layout: full
+title-block-style: none
+code-tools: false
+---
+
+::: {.hero-banner}
+# 🏎️ F1 and the Weather
+How much does wet weather actually shake up the running order in Formula 1? We built a custom multi-season telemetry and weather pipeline (`f1_weather`) spanning **104,130 driver-laps across 93 races (2023–2026)** to measure how track conditions relate to lap-to-lap position shifts.
+
+[Read Technical Report](report.qmd){.btn-f1}
+[Explore Interactive Streamlit App](https://f1-weather-analysis.streamlit.app){.btn-outline-light}
+[GitHub Repository](https://github.com/triestecerny/f1-weather-analysis){.btn-outline-light}
+:::
+
+::: {.stat-grid}
+::: {.stat-card}
+::: {.stat-value}
+104,130
+:::
+::: {.stat-label}
+Driver-Lap Records Analyzed
+:::
+:::
+
+::: {.stat-card}
+::: {.stat-value}
+93
+:::
+::: {.stat-label}
+Grand Prix Races (2023–2026)
+:::
+:::
+
+::: {.stat-card}
+::: {.stat-value}
+2,859
+:::
+::: {.stat-label}
+Wet-Track Driver Laps
+:::
+:::
+
+::: {.stat-card}
+::: {.stat-value}
+36
+:::
+::: {.stat-label}
+Drivers Tracked Across Teams
+:::
+:::
+:::
+
+## Project Navigation
+
+| Section | What You Will Find |
+| :--- | :--- |
+| **[Technical Report](report.qmd)** | Full narrative: motivating question, API data collection & timestamp alignment, wet vs. dry visualizations, exploratory OLS regression, limitations, and team contributions. |
+| **[Package Reference](reference.qmd)** | User-facing documentation for the `f1_weather` Python package—modules, public functions, inputs, return schemas, and assumptions. |
+| **[Getting Started Tutorial](tutorial.qmd)** | Step-by-step reproducible walkthrough showing how to install `f1_weather` with `uv`, load the compressed dataset, and generate summaries and figures. |
+| **[Interactive Streamlit App](https://f1-weather-analysis.streamlit.app)** | Filter by season (`2023–2026`), circuit, driver, or dry/wet weather; inspect lap-by-lap position traces; and run live OLS subsets. |
+| **[Dataset & Source Code](https://github.com/triestecerny/f1-weather-analysis)** | Complete `src/f1_weather/` package, `uv.lock` environment, and compressed analysis snapshot (`data/processed/race_laps_weather.csv.gz`). |
+
+## Motivating Question
+
+Formula 1 broadcasts and fans treat rain as the great equalizer—weather that compresses car performance advantages and triggers aggressive overtaking. Yet wet conditions also trigger safety cars, pit-window scrambles, and retirements.
+
+**Research Question:** *Across Formula 1 Grand Prix races from 2023 through 2026, how do recorded track rain and temperature relate to lap-to-lap driver position changes, and how does position volatility vary across circuits?*
+
+## Reproducible Data Pipeline
+
+1. **Multi-Source API Acquisition (`acquisition.py`, `open_meteo.py`):** Pulls race sessions, driver lap records, and trackside weather telemetry from the public [OpenF1 API](https://openf1.org/), paired with circuit-level historical weather fallback metadata from [Open-Meteo](https://open-meteo.com/).
+2. **As-Of Timestamp Alignment (`cleaning.py`, `pipeline.py`):** Matches each completed driver lap timestamp (`date_start`) to the nearest preceding track weather reading within each `session_key` so future weather observations never leak backward into earlier laps.
+3. **Position-Shift Metrics & Modeling (`metrics.py`, `analysis.py`, `plotting.py`):** Computes lap-to-lap rank changes (`positions_gained` and absolute `overtakes`), summarizes wet vs. dry behavior, and fits exploratory linear association models.
