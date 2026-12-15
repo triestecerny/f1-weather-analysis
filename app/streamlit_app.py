@@ -5,6 +5,8 @@ import pandas as pd
 import streamlit as st
 
 from f1_weather import (
+    build_analysis_table,
+    calculate_overtake,
     fit_weather_model,
     plot_circuit_overtakes,
     plot_weather_impact,
@@ -12,61 +14,177 @@ from f1_weather import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
+RAW = ROOT / "data" / "raw"
 PROCESSED = ROOT / "data" / "processed"
 
-DRIVER_NAMES = {
-    1: "Verstappen (#1)",
-    2: "Sargeant (#2)",
-    4: "Norris (#4)",
-    10: "Gasly (#10)",
-    11: "Perez (#11)",
-    14: "Alonso (#14)",
-    16: "Leclerc (#16)",
-    18: "Stroll (#18)",
-    20: "Magnussen (#20)",
-    21: "De Vries (#21)",
-    22: "Tsunoda (#22)",
-    23: "Albon (#23)",
-    24: "Zhou (#24)",
-    27: "Hulkenberg (#27)",
-    31: "Ocon (#31)",
-    44: "Hamilton (#44)",
-    55: "Sainz (#55)",
-    63: "Russell (#63)",
-    77: "Bottas (#77)",
-    81: "Piastri (#81)",
+# Team palette
+TEAM_COLORS = {
+    "Red Bull": "#3671C6",
+    "Red Bull 2": "#1E41FF",
+    "Ferrari": "#E8002D",
+    "Ferrari 2": "#FF5A6E",
+    "Mercedes": "#27F4D2",
+    "Mercedes 2": "#8CFCE8",
+    "Aston Martin": "#229971",
+    "Aston Martin 2": "#4FD1A5",
+    "McLaren": "#FF8000",
+    "McLaren 2": "#FFB84D",
+    "Alpine": "#FF87BC",
+    "Alpine 2": "#2293D1",
+    "Williams": "#64C4FF",
+    "Williams 2": "#1C7ED6",
+    "RB": "#6692FF",
+    "RB 2": "#A5B4FC",
+    "Sauber": "#52E252",
+    "Sauber 2": "#C92D4B",
+    "Haas": "#B6BABD",
+    "Haas 2": "#E5E7EB",
+    "Cadillac": "#D4AF37",
+    "Cadillac 2": "#F3E5AB",
+    "Audi": "#F50537",
+    "Audi 2": "#FF6B81",
 }
 
-DRIVER_COLORS = {
-    "Verstappen (#1)": "#3671C6",     # Red Bull (royal blue)
-    "Perez (#11)": "#1E41FF",         # Red Bull (deeper cobalt)
-    "Leclerc (#16)": "#E8002D",       # Ferrari (Rosso Corsa)
-    "Sainz (#55)": "#FF5A6E",         # Ferrari (coral-red)
-    "Hamilton (#44)": "#27F4D2",      # Mercedes (Petronas teal)
-    "Russell (#63)": "#8CFCE8",       # Mercedes (lighter mint)
-    "Alonso (#14)": "#229971",        # Aston Martin (racing green)
-    "Stroll (#18)": "#4FD1A5",        # Aston Martin (lighter emerald)
-    "Norris (#4)": "#FF8000",         # McLaren (papaya orange)
-    "Piastri (#81)": "#FFB84D",       # McLaren (warm gold-orange)
-    "Gasly (#10)": "#FF87BC",         # Alpine (pink)
-    "Ocon (#31)": "#2293D1",          # Alpine (blue)
-    "Albon (#23)": "#64C4FF",         # Williams (sky blue)
-    "Sargeant (#2)": "#1C7ED6",       # Williams (deeper blue)
-    "Tsunoda (#22)": "#6692FF",       # AlphaTauri (periwinkle)
-    "De Vries (#21)": "#A5B4FC",      # AlphaTauri (pale slate-blue)
-    "Bottas (#77)": "#C92D4B",        # Alfa Romeo (crimson)
-    "Zhou (#24)": "#F06595",          # Alfa Romeo (rose)
-    "Hulkenberg (#27)": "#B6BABD",    # Haas (silver-gray)
-    "Magnussen (#20)": "#E5E7EB",     # Haas (light gray)
+# Fallback name by permanent/recent race number
+DEFAULT_DRIVER_INFO: dict[int, tuple[str, str]] = {
+    1: ("Verstappen", "Red Bull"),
+    2: ("Sargeant", "Williams 2"),
+    3: ("Ricciardo", "RB"),
+    4: ("Norris", "McLaren"),
+    5: ("Bortoleto", "Sauber"),
+    6: ("Hadjar", "RB 2"),
+    7: ("Doohan", "Alpine 2"),
+    10: ("Gasly", "Alpine"),
+    11: ("Perez", "Red Bull 2"),
+    12: ("Antonelli", "Mercedes 2"),
+    14: ("Alonso", "Aston Martin"),
+    16: ("Leclerc", "Ferrari"),
+    18: ("Stroll", "Aston Martin 2"),
+    20: ("Magnussen", "Haas 2"),
+    21: ("De Vries", "RB 2"),
+    22: ("Tsunoda", "RB"),
+    23: ("Albon", "Williams"),
+    24: ("Zhou", "Sauber 2"),
+    27: ("Hulkenberg", "Haas"),
+    30: ("Lawson", "RB 2"),
+    31: ("Ocon", "Alpine 2"),
+    38: ("Beganovic", "Ferrari 2"),
+    40: ("Iwasa", "RB 2"),
+    41: ("Lindblad", "RB 2"),
+    43: ("Colapinto", "Williams 2"),
+    44: ("Hamilton", "Mercedes"),
+    50: ("Bearman", "Haas 2"),
+    51: ("Fittipaldi", "Haas 2"),
+    55: ("Sainz", "Ferrari 2"),
+    61: ("Hirakawa", "McLaren 2"),
+    63: ("Russell", "Mercedes 2"),
+    77: ("Bottas", "Sauber"),
+    81: ("Piastri", "McLaren 2"),
+    87: ("Bearman", "Haas"),
+}
+
+# Season-specific overrides for driver moves & number changes (2023–2026)
+SEASON_DRIVER_OVERRIDES: dict[tuple[int, int], tuple[str, str]] = {
+    # 2023 Alfa Romeo colors
+    (2023, 77): ("Bottas", "Sauber 2"),
+    (2023, 24): ("Zhou", "Sauber 2"),
+    # 2025 driver & team moves
+    (2025, 44): ("Hamilton", "Ferrari 2"),
+    (2025, 55): ("Sainz", "Williams 2"),
+    (2025, 31): ("Ocon", "Haas 2"),
+    (2025, 87): ("Bearman", "Haas"),
+    (2025, 27): ("Hulkenberg", "Sauber 2"),
+    (2025, 5): ("Bortoleto", "Sauber"),
+    (2025, 12): ("Antonelli", "Mercedes 2"),
+    (2025, 63): ("Russell", "Mercedes"),
+    (2025, 30): ("Lawson", "Red Bull 2"),
+    (2025, 22): ("Tsunoda", "RB"),
+    (2025, 6): ("Hadjar", "RB 2"),
+    (2025, 7): ("Doohan", "Alpine 2"),
+    (2025, 43): ("Colapinto", "Alpine 2"),
+    # 2026 number & team updates
+    (2026, 1): ("Norris", "McLaren"),
+    (2026, 3): ("Verstappen", "Red Bull"),
+    (2026, 6): ("Hadjar", "Red Bull 2"),
+    (2026, 44): ("Hamilton", "Ferrari 2"),
+    (2026, 55): ("Sainz", "Williams 2"),
+    (2026, 31): ("Ocon", "Haas 2"),
+    (2026, 87): ("Bearman", "Haas"),
+    (2026, 27): ("Hulkenberg", "Audi"),
+    (2026, 5): ("Bortoleto", "Audi 2"),
+    (2026, 12): ("Antonelli", "Mercedes 2"),
+    (2026, 63): ("Russell", "Mercedes"),
+    (2026, 11): ("Perez", "Cadillac"),
+    (2026, 77): ("Bottas", "Cadillac 2"),
+    (2026, 43): ("Colapinto", "Alpine 2"),
+    (2026, 30): ("Lawson", "RB"),
+    (2026, 41): ("Lindblad", "RB 2"),
 }
 
 
-def format_driver(driver_id) -> str:
+def resolve_driver(driver_id, season=None) -> tuple[str, str]:
     try:
         num = int(driver_id)
-        return DRIVER_NAMES.get(num, f"Driver #{num}")
     except (TypeError, ValueError):
-        return str(driver_id)
+        return str(driver_id), "#94a3b8"
+
+    yr = None
+    if season is not None and pd.notna(season):
+        try:
+            yr = int(season)
+        except (TypeError, ValueError):
+            yr = None
+
+    if yr is not None and (yr, num) in SEASON_DRIVER_OVERRIDES:
+        surname, team_key = SEASON_DRIVER_OVERRIDES[(yr, num)]
+    elif num in DEFAULT_DRIVER_INFO:
+        surname, team_key = DEFAULT_DRIVER_INFO[num]
+    else:
+        return f"Driver #{num}", "#94a3b8"
+
+    return f"{surname} (#{num})", TEAM_COLORS.get(team_key, "#94a3b8")
+
+
+@st.cache_data
+def load_dataset(processed_dir: Path, raw_dir: Path) -> pd.DataFrame | None:
+    parquet_path = processed_dir / "race_laps_weather.parquet"
+    csv_path = processed_dir / "race_laps_weather.csv"
+
+    if parquet_path.exists():
+        df = pd.read_parquet(parquet_path)
+    elif csv_path.exists():
+        df = pd.read_csv(csv_path)
+    else:
+        laps_path = raw_dir / "openf1_race_laps.csv"
+        weather_path = raw_dir / "openf1_race_weather.csv"
+        if not (laps_path.exists() and weather_path.exists()):
+            return None
+        laps_df = pd.read_csv(laps_path)
+        weather_df = pd.read_csv(weather_path)
+        df = calculate_overtake(build_analysis_table(laps_df, weather_df))
+
+    if "season" in df.columns:
+        df["season"] = pd.to_numeric(df["season"], errors="coerce").astype("Int64")
+
+    if "driver_id" in df.columns:
+        if "season" in df.columns:
+            pairs = df[["driver_id", "season"]].drop_duplicates()
+            resolved = {
+                (row["driver_id"], row["season"]): resolve_driver(row["driver_id"], row["season"])
+                for _, row in pairs.iterrows()
+            }
+            df["driver_label"] = [
+                resolved[(d, s)][0] for d, s in zip(df["driver_id"], df["season"])
+            ]
+            df["driver_color"] = [
+                resolved[(d, s)][1] for d, s in zip(df["driver_id"], df["season"])
+            ]
+        else:
+            resolved = {d: resolve_driver(d) for d in df["driver_id"].unique()}
+            df["driver_label"] = df["driver_id"].map(lambda d: resolved[d][0])
+            df["driver_color"] = df["driver_id"].map(lambda d: resolved[d][1])
+
+    return df
 
 
 st.set_page_config(page_title="F1 and the Weather", page_icon="🏎️", layout="wide")
@@ -74,41 +192,52 @@ st.set_page_config(page_title="F1 and the Weather", page_icon="🏎️", layout=
 st.title("🏎️ F1 and the Weather")
 st.write(
     "Explore how track weather relates to Formula 1 driver position changes across "
-    "circuits, drivers, and race laps."
+    "seasons, circuits, drivers, and race laps."
 )
 st.info(
     "Position changes reflect lap-to-lap rank shifts, not confirmed on-track passes. "
     "Pit stops, retirements, and timing gaps also affect driver positions."
 )
 
-data_file = PROCESSED / "race_laps_weather.csv"
-if not data_file.exists():
+raw_df = load_dataset(PROCESSED, RAW)
+if raw_df is None or raw_df.empty:
     st.warning(
-        "Processed dataset not found. Run `uv run python notebooks/01_week4_analysis.py` "
-        "after downloading OpenF1 data."
+        "No analysis dataset found. Run `download_race_data` and build `data/processed/race_laps_weather.csv` "
+        "or place raw OpenF1 CSVs in `data/raw/`."
     )
     st.stop()
 
-raw_df = pd.read_csv(data_file)
-raw_df["driver_label"] = raw_df["driver_id"].apply(format_driver)
 event_col = "event" if "event" in raw_df.columns else "circuit_short_name"
+has_season = "season" in raw_df.columns and raw_df["season"].notna().any()
 
 # --- Sidebar Filters ---
 st.sidebar.header("Filters")
 df = raw_df.copy()
 
-if "season" in df.columns:
-    seasons = sorted(df["season"].dropna().unique())
+if has_season:
+    seasons = sorted(int(s) for s in raw_df["season"].dropna().unique())
     selected_seasons = st.sidebar.multiselect("Season", seasons, default=seasons)
+    if not selected_seasons:
+        st.warning("Select at least one season in the sidebar to view data.")
+        st.stop()
     df = df[df["season"].isin(selected_seasons)]
+else:
+    selected_seasons = []
 
-if event_col in df.columns:
-    events = sorted(df[event_col].dropna().unique())
+season_scoped_df = df.copy()
+
+if event_col in season_scoped_df.columns:
+    events = sorted(season_scoped_df[event_col].dropna().unique())
     selected_events = st.sidebar.multiselect("Race or circuit", events, default=events)
-    df = df[df[event_col].isin(selected_events)]
+    if selected_events:
+        df = df[df[event_col].isin(selected_events)]
+    else:
+        df = df.iloc[0:0]
+else:
+    selected_events = []
 
-if "driver_id" in df.columns:
-    driver_options = sorted(df["driver_label"].dropna().unique())
+if "driver_label" in season_scoped_df.columns:
+    driver_options = sorted(season_scoped_df["driver_label"].dropna().unique())
     selected_drivers = st.sidebar.multiselect(
         "Drivers (leave empty for all)",
         options=driver_options,
@@ -119,6 +248,7 @@ if "driver_id" in df.columns:
 else:
     selected_drivers = []
 
+weather_filter = "All"
 if "rain" in df.columns:
     weather_filter = st.sidebar.selectbox("Weather condition", ["All", "Dry", "Wet"])
     if weather_filter == "Dry":
@@ -147,8 +277,13 @@ if df.empty:
 col1, col2, col3, col4 = st.columns(4)
 col1.metric("Lap records", f"{len(df):,}")
 col2.metric("Wet laps", f"{int((df['rain'] == True).sum()):,}" if "rain" in df.columns else "N/A")
-col3.metric("Races shown", f"{df[event_col].nunique()}" if event_col in df.columns else "N/A")
-col4.metric("Drivers shown", f"{df['driver_id'].nunique()}" if "driver_id" in df.columns else "N/A")
+if "session_key" in df.columns:
+    col3.metric("Races shown", f"{df['session_key'].nunique()}")
+elif event_col in df.columns:
+    col3.metric("Races shown", f"{df[event_col].nunique()}")
+else:
+    col3.metric("Races shown", "N/A")
+col4.metric("Drivers shown", f"{df['driver_label'].nunique()}" if "driver_label" in df.columns else "N/A")
 
 # --- Organized Tabs ---
 tab_driver, tab_overview, tab_model = st.tabs(
@@ -157,32 +292,73 @@ tab_driver, tab_overview, tab_model = st.tabs(
 
 with tab_driver:
     st.subheader("Single-Race Driver Position Trace")
-    if {event_col, "lap_number", "position", "driver_id"}.issubset(df.columns):
-        race_options = sorted(df[event_col].dropna().unique())
-        default_idx = race_options.index("Monte Carlo") if "Monte Carlo" in race_options else 0
-        chosen_race = st.selectbox("Select a race to inspect lap-by-lap positions:", race_options, index=default_idx)
+    if {event_col, "lap_number", "position", "driver_label"}.issubset(df.columns):
+        if has_season:
+            race_entries = (
+                df[["season", event_col]]
+                .dropna()
+                .drop_duplicates()
+                .sort_values(["season", event_col])
+            )
+            race_labels = [
+                f"{int(row['season'])} — {row[event_col]}" for _, row in race_entries.iterrows()
+            ]
+            label_to_pair = {
+                f"{int(row['season'])} — {row[event_col]}": (int(row["season"]), row[event_col])
+                for _, row in race_entries.iterrows()
+            }
+            default_idx = next(
+                (i for i, lbl in enumerate(race_labels) if lbl.endswith("— Monte Carlo")),
+                0,
+            )
+            chosen_label = st.selectbox(
+                "Select a season & race to inspect lap-by-lap positions:",
+                race_labels,
+                index=default_idx,
+            )
+            chosen_season, chosen_race = label_to_pair[chosen_label]
+            full_race_df = raw_df[
+                (raw_df["season"] == chosen_season) & (raw_df[event_col] == chosen_race)
+            ].copy()
+        else:
+            race_options = sorted(df[event_col].dropna().unique())
+            default_idx = race_options.index("Monte Carlo") if "Monte Carlo" in race_options else 0
+            chosen_race = st.selectbox(
+                "Select a race to inspect lap-by-lap positions:",
+                race_options,
+                index=default_idx,
+            )
+            full_race_df = raw_df[raw_df[event_col] == chosen_race].copy()
 
-        race_df = raw_df[raw_df[event_col] == chosen_race].copy()
+        if "rain" in full_race_df.columns:
+            if weather_filter == "Dry":
+                full_race_df = full_race_df[full_race_df["rain"] == False]
+            elif weather_filter == "Wet":
+                full_race_df = full_race_df[full_race_df["rain"] == True]
+
+        race_df = full_race_df.copy()
         if selected_drivers:
             race_df = race_df[race_df["driver_label"].isin(selected_drivers)]
         else:
             default_drivers = sorted(race_df["driver_label"].dropna().unique())[:6]
             race_df = race_df[race_df["driver_label"].isin(default_drivers)]
-            st.caption("Showing 6 drivers by default. Use the sidebar Drivers filter to pick specific drivers.")
+            st.caption("Showing up to 6 drivers by default. Use the sidebar Drivers filter to pick specific drivers.")
 
-        if race_df.empty:
-            st.info("Selected drivers did not participate in this race.")
+        if race_df.empty or full_race_df.empty:
+            st.info("No lap data available for this race with the current filters.")
         else:
             st.caption(
                 "Tip: Click any driver in the legend or directly on a race line to highlight them "
                 "(double-click to reset)."
             )
 
-            # Official race distance = highest lap completed by at least 2 cars (drops single-car cool-down laps)
-            full_race_df = raw_df[raw_df[event_col] == chosen_race]
             lap_counts = full_race_df.groupby("lap_number")["driver_label"].nunique()
             multi_car_laps = lap_counts[lap_counts >= 2]
-            max_lap = int(multi_car_laps.index.max()) if not multi_car_laps.empty else int(full_race_df["lap_number"].max())
+            max_lap = (
+                int(multi_car_laps.index.max())
+                if not multi_car_laps.empty
+                else int(full_race_df["lap_number"].max())
+            )
 
             full_race_df = full_race_df[full_race_df["lap_number"] <= max_lap]
             race_df = race_df[race_df["lap_number"] <= max_lap]
@@ -192,7 +368,6 @@ with tab_driver:
             ]
             race_winner = winner_rows.iloc[0]["driver_label"] if not winner_rows.empty else None
 
-            # Classify each driver's finish: lapped cars finish within 2 laps of max_lap; earlier stops are DNFs
             plot_df = race_df.copy()
             finish_order = (
                 plot_df.sort_values("lap_number")
@@ -224,11 +399,8 @@ with tab_driver:
             plot_df["legend_label"] = plot_df["driver_label"].map(label_map)
 
             ordered_legend_labels = finish_order["legend_label"].tolist()
-            driver_colors = [
-                DRIVER_COLORS.get(d, "#94a3b8") for d in finish_order["driver_label"]
-            ]
+            driver_colors = finish_order["driver_color"].fillna("#94a3b8").tolist()
 
-            # Legend selections + direct line-click selection (nearest=True makes clicking lines easy)
             legend_badge = alt.selection_point(fields=["legend_label"], bind="legend", empty=False)
             legend_dim = alt.selection_point(fields=["legend_label"], bind="legend", empty=True)
 
@@ -245,7 +417,7 @@ with tab_driver:
                     x=alt.X(
                         "lap_number:Q",
                         title="Lap Number",
-                        scale=alt.Scale(domain=[1, max_lap + 3], nice=False),
+                        scale=alt.Scale(domain=[1, max(2, max_lap + 3)], nice=False),
                     ),
                     y=alt.Y(
                         "position:Q",
@@ -285,6 +457,7 @@ with tab_driver:
                         alt.Tooltip("lap_number:Q", title="Lap"),
                         alt.Tooltip("position:Q", title="Position"),
                     ]
+                    + ([alt.Tooltip("season:Q", title="Season")] if "season" in plot_df.columns else [])
                     + ([alt.Tooltip("rain:N", title="Rain")] if "rain" in plot_df.columns else [])
                     + (
                         [alt.Tooltip("track_temperature:Q", title="Track Temp (°C)")]
@@ -295,7 +468,6 @@ with tab_driver:
                 .add_params(legend_badge, legend_dim, line_badge, line_dim)
             )
 
-            # Show "P2", "DNF", etc. at the end of a driver's line when clicked (in legend OR on the line)
             badge_layer = (
                 alt.Chart(finish_order)
                 .mark_text(align="left", dx=8, fontSize=13, fontWeight="bold")
@@ -318,7 +490,6 @@ with tab_driver:
 
             layers = [base_trace, badge_layer]
 
-            # Trophy on P1's final lap — fades automatically when another driver is selected
             p1_finish = finish_order[
                 (~finish_order["is_dnf"]) & (finish_order["position"] == 1)
             ]
