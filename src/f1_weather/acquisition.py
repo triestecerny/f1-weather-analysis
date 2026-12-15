@@ -11,14 +11,37 @@ import requests
 API = "https://api.openf1.org/v1"
 
 
-def _get(endpoint: str, params: dict, timeout: int = 60) -> pd.DataFrame:
-    response = requests.get(f"{API}/{endpoint}", params=params, timeout=timeout)
-    response.raise_for_status()
-    payload = response.json()
-    return pd.DataFrame(payload)
+def _get(endpoint: str, params: dict, timeout: int = 60, max_retries: int = 4, backoff: float = 2.0) -> pd.DataFrame:
+    last_exc: Exception | None = None
+    for attempt in range(max_retries + 1):
+        try:
+            response = requests.get(f"{API}/{endpoint}", params=params, timeout=timeout)
+            if response.status_code == 429 and attempt < max_retries:
+                retry_after = response.headers.get("Retry-After")
+                if retry_after:
+                    try:
+                        wait_seconds = float(retry_after)
+                    except ValueError:
+                        wait_seconds = backoff * (2 ** attempt)
+                else:
+                    wait_seconds = backoff * (2 ** attempt)
+                time.sleep(min(wait_seconds, 30.0))
+                continue
+            response.raise_for_status()
+            payload = response.json()
+            return pd.DataFrame(payload)
+        except requests.RequestException as exc:
+            last_exc = exc
+            if attempt < max_retries:
+                time.sleep(backoff * (2 ** attempt))
+                continue
+            raise
+    if last_exc is not None:
+        raise last_exc
+    return pd.DataFrame()
 
 
-def download_race_data(years=range(2023, 2026), output_dir="data/raw", pause=0.15):
+def download_race_data(years=range(2023, 2026), output_dir="data/raw", pause=0.6):
     """Fetch race session laps and weather into CSVs; returns both tables.
 
     OpenF1 historical coverage starts in 2023. Session data are requested once
