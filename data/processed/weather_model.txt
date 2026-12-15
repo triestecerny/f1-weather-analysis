@@ -4,7 +4,7 @@ Dep. Variable:       positions_gained   R-squared:                       0.000
 Model:                            OLS   Adj. R-squared:                 -0.001
 Method:                 Least Squares   F-statistic:                    0.1772
 Date:                Tue, 15 Dec 2026   Prob (F-statistic):              0.996
-Time:                        11:54:27   Log-Likelihood:                -12635.
+Time:                        12:41:43   Log-Likelihood:                -12635.
 No. Observations:               10593   AIC:                         2.529e+04
 Df Residuals:                   10583   BIC:                         2.536e+04
 Df Model:                           9                                         
