@@ -5,6 +5,10 @@ author:
   - "Trieste Cerny"
   - "Sarah Cerny"
 date: "December 16, 2026"
+format:
+  html:
+    toc: true
+    code-fold: true
 ---
 
 ## 1. Motivating Question & Scope
@@ -31,7 +35,7 @@ No single public table joins lap-by-lap Formula 1 race classifications with sync
 3. **As-Of Temporal Alignment (`f1_weather.cleaning` & `f1_weather.pipeline`):** Weather sensors sample at ~1-minute intervals whereas lap completions occur every ~70–110 seconds. Using `pandas.merge_asof(..., direction="backward")` grouped by `session_key`, each driver-lap is matched to the **most recent weather observation at or before** that lap's timestamp, preventing temporal look-ahead bias.
 
 ### Data Quality Decisions & Snapshot Storage
-* **Lap 1 & Missing Position Handling:** Opening laps lack a prior lap rank (`position_{t-1}`), and incomplete out-laps or pit-lane retirements can contain missing timestamps. Rows with missing lap positions are excluded from lag differences rather than imputed so artificial rank jumps are not invented.
+* **Lap 1 & Missing Position Handling:** Opening laps lack a prior lap rank ($\text{position}_{t-1}$), and incomplete out-laps or pit-lane retirements can contain missing timestamps. Rows with missing lap positions are excluded from lag differences rather than imputed so artificial rank jumps are not invented.
 * **Lightweight Reproducible Snapshot:** Raw API pulls total >40 MB and are excluded from Git tracking; a compressed analysis snapshot (`data/processed/race_laps_weather.csv.gz`, ~4 MB) is committed so any user or grader can reproduce every figure and model offline immediately.
 
 ### Ethics & Source Restrictions
@@ -44,7 +48,9 @@ No single public table joins lap-by-lap Formula 1 race classifications with sync
 
 ```{python}
 #| label: load-data
+import matplotlib.pyplot as plt
 import pandas as pd
+
 from f1_weather import (
     fit_weather_model,
     plot_circuit_overtakes,
@@ -53,4 +59,110 @@ from f1_weather import (
 )
 
 df = pd.read_csv("data/processed/race_laps_weather.csv.gz")
-print(f"Loaded {len(df):,} driver-laps across {df['session_key'].nunique()} races ({sorted(df['season'].dropna().unique().tolist())}).")
+print(
+    f"Loaded {len(df):,} driver-laps across {df['session_key'].nunique()} races "
+    f"({sorted(df['season'].dropna().unique().tolist())})."
+)
+```
+
+### Wet vs. Dry Conditions
+
+```{python}
+#| label: tbl-weather-comparison
+weather_summary = weather_comparison(df)
+weather_summary
+```
+
+```{python}
+#| label: fig-weather-impact
+#| fig-cap: "Mean lap-to-lap position change (±95% CI) in wet versus dry race conditions across 2023–2026."
+fig_weather = plot_weather_impact(df)
+fig_weather.figure
+```
+
+* **Sample imbalance:** Across 104,130 driver-laps in 93 races, wet laps make up a relatively small share of total racing compared with dry laps, so wet-condition estimates carry wider confidence intervals.
+* **Net rank movement vs. volatility:** Because `positions_gained` is a signed lap-to-lap rank shift ($\text{position}_{t-1} - \text{position}_t$), comparing wet and dry bars highlights how rain shifts average rank movement and uncertainty—though pit stops, safety cars, and attrition also shape lap rank changes.
+
+### Circuit-Level Position Volatility
+
+```{python}
+#| label: fig-circuit-overtakes
+#| fig-cap: "Cumulative lap-to-lap rank movement by circuit/event across 2023–2026."
+fig_circuit = plot_circuit_overtakes(df)
+fig_circuit.figure
+```
+
+* **Circuit differences:** Cumulative rank movement varies substantially across circuits and Grand Prix events. High totals reflect a mix of overtaking opportunities, pit-stop strategy windows, safety-car periods, and retirements rather than wheel-to-wheel passes alone.
+
+### Single-Race Position Trace (App Explorer View)
+
+While aggregate summaries show overall wet-vs.-dry and circuit averages, our interactive Streamlit app's **Driver & Race Explorer** (`app/streamlit_app.py`) lets you trace lap-by-lap positions for an individual race to see *when* order shifts happen (such as race starts, pit cycles, weather transitions, or DNFs):
+
+```{python}
+#| label: fig-single-race-trace
+#| fig-cap: "Lap-by-lap driver position trace for a single Grand Prix, illustrating how rank shifts unfold across laps."
+event_col = "event" if "event" in df.columns else "circuit_short_name"
+
+wet_races = df[df["rain"] == True][event_col].dropna().unique() if "rain" in df.columns else []
+target_event = wet_races[0] if len(wet_races) > 0 else df[event_col].dropna().iloc[0]
+
+race_sub = df[df[event_col] == target_event].copy()
+if "season" in race_sub.columns and race_sub["season"].notna().any():
+    target_season = race_sub["season"].dropna().iloc[0]
+    race_sub = race_sub[race_sub["season"] == target_season]
+    race_title = f"{int(target_season)} — {target_event}"
+else:
+    race_title = str(target_event)
+
+fig, ax = plt.subplots(figsize=(9, 5))
+for _, g in race_sub.groupby("driver_id"):
+    g_sorted = g.sort_values("lap_number")
+    ax.plot(g_sorted["lap_number"], g_sorted["position"], linewidth=1.3, alpha=0.85)
+
+ax.invert_yaxis()
+ax.set_yticks(range(1, 21, 2))
+ax.set_xlabel("Lap Number")
+ax.set_ylabel("Race Position (1 = P1)")
+ax.set_title(f"Lap-by-Lap Position Trace: {race_title}")
+ax.spines["top"].set_visible(False)
+ax.spines["right"].set_visible(False)
+fig.tight_layout()
+fig
+```
+
+### Exploratory OLS Weather Model
+
+```{python}
+#| label: ols-model
+model = fit_weather_model(df)
+print(model.summary().as_text())
+```
+
+* **Interpreting the model:** The OLS output summarizes linear associations between recorded weather features and lap-level position changes across the dataset. Because individual lap rank changes are noisy and heavily influenced by race strategy, safety cars, and car performance, linear weather terms explain only a modest share of lap-to-lap variation and should be read as exploratory associations rather than causal effects.
+
+---
+
+## 4. Conclusions, Limitations & Next Steps
+
+### Direct Answer
+Across **93 Grand Prix races** (**104,130 driver-laps**) from **2023 to 2026**, wet conditions and circuit differences coincide with distinct lap-to-lap position movement, but lap rank changes are shaped by race events—such as pit stops, safety cars, and retirements—as well as weather. Rather than proving that rain alone causes more passes, the evidence highlights how weather shifts interact with race dynamics and how volatility varies across circuits.
+
+### Limitations
+* **Wet vs. dry class imbalance:** Wet laps are a minority of total race laps, making wet-weather averages and model estimates less precise than dry baselines.
+* **Rank shifts $\neq$ confirmed passes:** A change in lap classification rank can come from pit-stop cycles, timing gaps, penalties, or DNFs rather than an on-track overtake.
+* **Observational data (non-causal):** OLS estimates describe linear associations in historical race data and do not isolate causal effects of rain or track temperature.
+
+### Next Steps
+* Add pit-stop indicators, tire compound stints, and safety-car/VSC periods to separate strategic rank shifts from racing passes.
+* Test race-level or mixed-effects specifications that account for correlation among laps within the same race.
+
+---
+
+## 5. Group Contributions & AI Assistance Disclosure
+
+### Group Contributions
+* **Trieste Cerny:** Repository setup, data pipeline/cleaning contributions, multi-season driver support, interactive Streamlit app development, and Quarto report/site work.
+* **Sarah Cerny:** Weather data acquisition/cleaning, exploratory visualizations and weather comparisons, modeling/analysis work, and Quarto report/site work.
+
+### AI Assistance Disclosure
+We used AI assistance to help structure code for our Streamlit app, debug plotting/app/Quarto issues, and organize prose. All code, figures, numbers, and interpretations were checked and verified by us against `data/processed/race_laps_weather.csv.gz` and the `f1_weather` package.

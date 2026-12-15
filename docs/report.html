@@ -211,7 +211,21 @@ window.Quarto = {
   <li><a href="#data-quality-decisions-snapshot-storage" id="toc-data-quality-decisions-snapshot-storage" class="nav-link" data-scroll-target="#data-quality-decisions-snapshot-storage">Data Quality Decisions &amp; Snapshot Storage</a></li>
   <li><a href="#ethics-source-restrictions" id="toc-ethics-source-restrictions" class="nav-link" data-scroll-target="#ethics-source-restrictions">Ethics &amp; Source Restrictions</a></li>
   </ul></li>
-  <li><a href="#exploratory-analysis-visualizations" id="toc-exploratory-analysis-visualizations" class="nav-link" data-scroll-target="#exploratory-analysis-visualizations">3. Exploratory Analysis &amp; Visualizations</a></li>
+  <li><a href="#exploratory-analysis-visualizations" id="toc-exploratory-analysis-visualizations" class="nav-link" data-scroll-target="#exploratory-analysis-visualizations">3. Exploratory Analysis &amp; Visualizations</a>
+  <ul class="collapse">
+  <li><a href="#wet-vs.-dry-conditions" id="toc-wet-vs.-dry-conditions" class="nav-link" data-scroll-target="#wet-vs.-dry-conditions">Wet vs.&nbsp;Dry Conditions</a></li>
+  </ul></li>
+  <li><a href="#conclusions-limitations-next-steps" id="toc-conclusions-limitations-next-steps" class="nav-link" data-scroll-target="#conclusions-limitations-next-steps">4. Conclusions, Limitations &amp; Next Steps</a>
+  <ul class="collapse">
+  <li><a href="#direct-answer" id="toc-direct-answer" class="nav-link" data-scroll-target="#direct-answer">Direct Answer</a></li>
+  <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations">Limitations</a></li>
+  <li><a href="#next-steps" id="toc-next-steps" class="nav-link" data-scroll-target="#next-steps">Next Steps</a></li>
+  </ul></li>
+  <li><a href="#group-contributions-ai-assistance-disclosure" id="toc-group-contributions-ai-assistance-disclosure" class="nav-link" data-scroll-target="#group-contributions-ai-assistance-disclosure">5. Group Contributions &amp; AI Assistance Disclosure</a>
+  <ul class="collapse">
+  <li><a href="#group-contributions" id="toc-group-contributions" class="nav-link" data-scroll-target="#group-contributions">Group Contributions</a></li>
+  <li><a href="#ai-assistance-disclosure" id="toc-ai-assistance-disclosure" class="nav-link" data-scroll-target="#ai-assistance-disclosure">AI Assistance Disclosure</a></li>
+  </ul></li>
   </ul>
 <div class="toc-actions"><ul><li><a href="https://github.com/triestecerny/f1-weather-analysis/blob/main/report.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/triestecerny/f1-weather-analysis/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
@@ -296,12 +310,51 @@ window.Quarto = {
 </section>
 <section id="exploratory-analysis-visualizations" class="level2">
 <h2 class="anchored" data-anchor-id="exploratory-analysis-visualizations">3. Exploratory Analysis &amp; Visualizations</h2>
-<p>#| label: load-data import pandas as pd from f1_weather import ( fit_weather_model, plot_circuit_overtakes, plot_weather_impact, weather_comparison, )</p>
-<p>df = pd.read_csv(“data/processed/race_laps_weather.csv.gz”) print(f”Loaded {len(df):,} driver-laps across {df[‘session_key’].nunique()} races ({sorted(df[‘season’].dropna().unique().tolist())}).”)</p>
+<section id="wet-vs.-dry-conditions" class="level3">
+<h3 class="anchored" data-anchor-id="wet-vs.-dry-conditions">Wet vs.&nbsp;Dry Conditions</h3>
+<p>#| label: tbl-weather-comparison weather_summary = weather_comparison(df) weather_summary</p>
+</section>
+</section>
+<section id="conclusions-limitations-next-steps" class="level2">
+<h2 class="anchored" data-anchor-id="conclusions-limitations-next-steps">4. Conclusions, Limitations &amp; Next Steps</h2>
+<section id="direct-answer" class="level3">
+<h3 class="anchored" data-anchor-id="direct-answer">Direct Answer</h3>
+<p>Across <strong>93 Grand Prix races</strong> (<strong>104,130 driver-laps</strong>) from <strong>2023 to 2026</strong>, wet conditions and circuit differences coincide with distinct lap-to-lap position movement, but lap rank changes are shaped by race events—such as pit stops, safety cars, and retirements—as well as weather. Rather than proving that rain alone causes more passes, the evidence highlights how weather shifts interact with race dynamics and how volatility varies across circuits.</p>
+</section>
+<section id="limitations" class="level3">
+<h3 class="anchored" data-anchor-id="limitations">Limitations</h3>
+<ul>
+<li><strong>Wet vs.&nbsp;dry class imbalance:</strong> Wet laps are a minority of total race laps, making wet-weather averages and model estimates less precise than dry baselines.</li>
+<li><strong>Rank shifts <span class="math inline">\(\neq\)</span> confirmed passes:</strong> A change in lap classification rank can come from pit-stop cycles, timing gaps, penalties, or DNFs rather than an on-track overtake.</li>
+<li><strong>Observational data (non-causal):</strong> OLS estimates describe linear associations in historical race data and do not isolate causal effects of rain or track temperature.</li>
+</ul>
+</section>
+<section id="next-steps" class="level3">
+<h3 class="anchored" data-anchor-id="next-steps">Next Steps</h3>
+<ul>
+<li>Add pit-stop indicators, tire compound stints, and safety-car/VSC periods to separate strategic rank shifts from racing passes.</li>
+<li>Test race-level or mixed-effects specifications that account for correlation among laps within the same race.</li>
+</ul>
+<hr>
+</section>
+</section>
+<section id="group-contributions-ai-assistance-disclosure" class="level2">
+<h2 class="anchored" data-anchor-id="group-contributions-ai-assistance-disclosure">5. Group Contributions &amp; AI Assistance Disclosure</h2>
+<section id="group-contributions" class="level3">
+<h3 class="anchored" data-anchor-id="group-contributions">Group Contributions</h3>
+<ul>
+<li><strong>Trieste Cerny:</strong> Repository setup, data pipeline/cleaning contributions, multi-season driver support, interactive Streamlit app development, and Quarto report/site work.</li>
+<li><strong>Sarah Cerny:</strong> Weather data acquisition/cleaning, exploratory visualizations and weather comparisons, modeling/analysis work, and Quarto report/site work.</li>
+</ul>
+</section>
+<section id="ai-assistance-disclosure" class="level3">
+<h3 class="anchored" data-anchor-id="ai-assistance-disclosure">AI Assistance Disclosure</h3>
+<p>We used AI assistance to help structure code for our Streamlit app, debug plotting/app/Quarto issues, and organize prose. All code, figures, numbers, and interpretations were checked and verified by us against <code>data/processed/race_laps_weather.csv.gz</code> and the <code>f1_weather</code> package.</p>
 
 
 <!-- -->
 
+</section>
 </section>
 
 </main> <!-- /main -->
@@ -800,18 +853,38 @@ window.Quarto = {
 <span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a><span class="fu">## 3. Exploratory Analysis &amp; Visualizations</span></span>
 <span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-47"><a href="#cb1-47" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb1-48"><a href="#cb1-48" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: load-data</span></span>
-<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> f1_weather <span class="im">import</span> (</span>
-<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>    fit_weather_model,</span>
-<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>    plot_circuit_overtakes,</span>
-<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a>    plot_weather_impact,</span>
-<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a>    weather_comparison,</span>
-<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a><span class="fu">### Wet vs. Dry Conditions</span></span>
+<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-weather-comparison</span></span>
+<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>weather_summary <span class="op">=</span> weather_comparison(df)</span>
+<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>weather_summary</span>
+<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a><span class="co">## 4. Conclusions, Limitations &amp; Next Steps</span></span>
 <span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">"data/processed/race_laps_weather.csv.gz"</span>)</span>
-<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Loaded </span><span class="sc">{</span><span class="bu">len</span>(df)<span class="sc">:,}</span><span class="ss"> driver-laps across </span><span class="sc">{</span>df[<span class="st">'session_key'</span>]<span class="sc">.</span>nunique()<span class="sc">}</span><span class="ss"> races (</span><span class="sc">{</span><span class="bu">sorted</span>(df[<span class="st">'season'</span>].dropna().unique().tolist())<span class="sc">}</span><span class="ss">)."</span>)</span>
+<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a><span class="co">### Direct Answer</span></span>
+<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>Across <span class="op">**</span><span class="dv">93</span> Grand Prix races<span class="op">**</span> (<span class="op">**</span><span class="dv">104</span>,<span class="dv">130</span> driver<span class="op">-</span>laps<span class="op">**</span>) <span class="im">from</span> <span class="op">**</span><span class="dv">2023</span> to <span class="dv">2026</span><span class="op">**</span>, wet conditions <span class="kw">and</span> circuit differences coincide <span class="cf">with</span> distinct lap<span class="op">-</span>to<span class="op">-</span>lap position movement, but lap rank changes are shaped by race events—such <span class="im">as</span> pit stops, safety cars, <span class="kw">and</span> retirements—as well <span class="im">as</span> weather. Rather than proving that rain alone causes more passes, the evidence highlights how weather shifts interact <span class="cf">with</span> race dynamics <span class="kw">and</span> how volatility varies across circuits.</span>
+<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a><span class="co">### Limitations</span></span>
+<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a><span class="op">*</span> <span class="op">**</span>Wet vs. dry <span class="kw">class</span> imbalance:<span class="op">**</span> Wet laps are a minority of total race laps, making wet<span class="op">-</span>weather averages <span class="kw">and</span> model estimates less precise than dry baselines.</span>
+<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a><span class="op">*</span> <span class="op">**</span>Rank shifts $\neq$ confirmed passes:<span class="op">**</span> A change <span class="kw">in</span> lap classification rank can come <span class="im">from</span> pit<span class="op">-</span>stop cycles, timing gaps, penalties, <span class="kw">or</span> DNFs rather than an on<span class="op">-</span>track overtake.</span>
+<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a><span class="op">*</span> <span class="op">**</span>Observational data (non<span class="op">-</span>causal):<span class="op">**</span> OLS estimates describe linear associations <span class="kw">in</span> historical race data <span class="kw">and</span> do <span class="kw">not</span> isolate causal effects of rain <span class="kw">or</span> track temperature.</span>
+<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a><span class="co">### Next Steps</span></span>
+<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a><span class="op">*</span> Add pit<span class="op">-</span>stop indicators, tire compound stints, <span class="kw">and</span> safety<span class="op">-</span>car<span class="op">/</span>VSC periods to separate strategic rank shifts <span class="im">from</span> racing passes.</span>
+<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a><span class="op">*</span> Test race<span class="op">-</span>level <span class="kw">or</span> mixed<span class="op">-</span>effects specifications that account <span class="cf">for</span> correlation among laps within the same race.</span>
+<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a><span class="op">---</span></span>
+<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a><span class="co">## 5. Group Contributions &amp; AI Assistance Disclosure</span></span>
+<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a><span class="co">### Group Contributions</span></span>
+<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a><span class="op">*</span> <span class="op">**</span>Trieste Cerny:<span class="op">**</span> Repository setup, data pipeline<span class="op">/</span>cleaning contributions, multi<span class="op">-</span>season driver support, interactive Streamlit app development, <span class="kw">and</span> Quarto report<span class="op">/</span>site work.</span>
+<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a><span class="op">*</span> <span class="op">**</span>Sarah Cerny:<span class="op">**</span> Weather data acquisition<span class="op">/</span>cleaning, exploratory visualizations <span class="kw">and</span> weather comparisons, modeling<span class="op">/</span>analysis work, <span class="kw">and</span> Quarto report<span class="op">/</span>site work.</span>
+<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a><span class="co">### AI Assistance Disclosure</span></span>
+<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a>We used AI assistance to <span class="bu">help</span> structure code <span class="cf">for</span> our Streamlit app, debug plotting<span class="op">/</span>app<span class="op">/</span>Quarto issues, <span class="kw">and</span> organize prose. All code, figures, numbers, <span class="kw">and</span> interpretations were checked <span class="kw">and</span> verified by us against `data<span class="op">/</span>processed<span class="op">/</span>race_laps_weather.csv.gz` <span class="kw">and</span> the `f1_weather` package.</span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
