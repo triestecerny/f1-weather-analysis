@@ -147,10 +147,13 @@ def resolve_driver(driver_id, season=None) -> tuple[str, str]:
 
 @st.cache_data
 def load_dataset(processed_dir: Path, raw_dir: Path) -> pd.DataFrame | None:
+    gz_path = processed_dir / "race_laps_weather.csv.gz"
     parquet_path = processed_dir / "race_laps_weather.parquet"
     csv_path = processed_dir / "race_laps_weather.csv"
 
-    if parquet_path.exists():
+    if gz_path.exists():
+        df = pd.read_csv(gz_path)
+    elif parquet_path.exists():
         df = pd.read_parquet(parquet_path)
     elif csv_path.exists():
         df = pd.read_csv(csv_path)
@@ -202,7 +205,7 @@ st.info(
 raw_df = load_dataset(PROCESSED, RAW)
 if raw_df is None or raw_df.empty:
     st.warning(
-        "No analysis dataset found. Run `download_race_data` and build `data/processed/race_laps_weather.csv` "
+        "No analysis dataset found. Run `download_race_data` and build `data/processed/race_laps_weather.csv.gz` "
         "or place raw OpenF1 CSVs in `data/raw/`."
     )
     st.stop()
@@ -239,12 +242,14 @@ else:
 if "driver_label" in season_scoped_df.columns:
     driver_options = sorted(season_scoped_df["driver_label"].dropna().unique())
     selected_drivers = st.sidebar.multiselect(
-        "Drivers (leave empty for all)",
+        "Drivers",
         options=driver_options,
-        default=[],
+        default=driver_options,
     )
     if selected_drivers:
         df = df[df["driver_label"].isin(selected_drivers)]
+    else:
+        df = df.iloc[0:0]
 else:
     selected_drivers = []
 
@@ -340,9 +345,7 @@ with tab_driver:
         if selected_drivers:
             race_df = race_df[race_df["driver_label"].isin(selected_drivers)]
         else:
-            default_drivers = sorted(race_df["driver_label"].dropna().unique())[:6]
-            race_df = race_df[race_df["driver_label"].isin(default_drivers)]
-            st.caption("Showing up to 6 drivers by default. Use the sidebar Drivers filter to pick specific drivers.")
+            st.caption("Showing all drivers in this race. Use the sidebar Drivers filter to focus on specific drivers.")
 
         if race_df.empty or full_race_df.empty:
             st.info("No lap data available for this race with the current filters.")

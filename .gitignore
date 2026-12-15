@@ -14,3 +14,4 @@ reports/figures/*
 archive/
 .agents/
 results.json
+data/processed/race_laps_weather.csv
