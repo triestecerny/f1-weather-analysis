@@ -2,31 +2,31 @@
 ==============================================================================
 Dep. Variable:       positions_gained   R-squared:                       0.000
 Model:                            OLS   Adj. R-squared:                 -0.001
-Method:                 Least Squares   F-statistic:                    0.4912
-Date:                Tue, 15 Dec 2026   Prob (F-statistic):              0.882
-Time:                        11:22:09   Log-Likelihood:                -11696.
-No. Observations:               10593   AIC:                         2.341e+04
-Df Residuals:                   10583   BIC:                         2.349e+04
+Method:                 Least Squares   F-statistic:                    0.1772
+Date:                Tue, 15 Dec 2026   Prob (F-statistic):              0.996
+Time:                        11:54:27   Log-Likelihood:                -12635.
+No. Observations:               10593   AIC:                         2.529e+04
+Df Residuals:                   10583   BIC:                         2.536e+04
 Df Model:                           9                                         
 Covariance Type:                  HC3                                         
 ===========================================================================================
                               coef    std err          z      P>|z|      [0.025      0.975]
 -------------------------------------------------------------------------------------------
-Intercept                   0.0073      0.020      0.366      0.714      -0.032       0.046
-C(event)[T.Catalunya]      -0.0165      0.035     -0.465      0.642      -0.086       0.053
-C(event)[T.Jeddah]         -0.0031      0.030     -0.101      0.919      -0.062       0.056
-C(event)[T.Melbourne]       0.0057      0.028      0.201      0.841      -0.050       0.061
-C(event)[T.Miami]          -0.0073      0.029     -0.251      0.802      -0.064       0.050
-C(event)[T.Monte Carlo]    -0.0081      0.021     -0.382      0.702      -0.050       0.033
-C(event)[T.Montreal]        0.0239      0.026      0.921      0.357      -0.027       0.075
-C(event)[T.Sakhir]          0.0211      0.033      0.631      0.528      -0.044       0.086
-C(event)[T.Spielberg]    9.718e-05      0.029      0.003      0.997      -0.057       0.057
-rain                        0.0179      0.049      0.368      0.713      -0.078       0.114
+Intercept                   0.0063      0.021      0.291      0.771      -0.036       0.048
+C(event)[T.Catalunya]      -0.0063      0.037     -0.171      0.864      -0.078       0.065
+C(event)[T.Jeddah]          0.0043      0.032      0.137      0.891      -0.058       0.066
+C(event)[T.Melbourne]       0.0266      0.031      0.872      0.383      -0.033       0.087
+C(event)[T.Miami]          -0.0027      0.032     -0.086      0.931      -0.065       0.059
+C(event)[T.Monte Carlo]     0.0019      0.024      0.079      0.937      -0.046       0.050
+C(event)[T.Montreal]        0.0029      0.031      0.092      0.927      -0.058       0.064
+C(event)[T.Sakhir]          0.0136      0.037      0.370      0.711      -0.058       0.086
+C(event)[T.Spielberg]      -0.0026      0.031     -0.083      0.934      -0.063       0.058
+rain                        0.0124      0.050      0.247      0.805      -0.086       0.111
 ==============================================================================
-Omnibus:                     9714.715   Durbin-Watson:                   1.835
-Prob(Omnibus):                  0.000   Jarque-Bera (JB):           929470.436
-Skew:                          -4.067   Prob(JB):                         0.00
-Kurtosis:                      48.163   Cond. No.                         10.9
+Omnibus:                     9776.052   Durbin-Watson:                   1.866
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):           945119.728
+Skew:                          -4.107   Prob(JB):                         0.00
+Kurtosis:                      48.539   Cond. No.                         10.9
 ==============================================================================
 
 Notes:

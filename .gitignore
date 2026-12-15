@@ -12,3 +12,5 @@ data/raw/*
 !data/processed/.gitkeep
 reports/figures/*
 archive/
+.agents/
+results.json
