@@ -67,7 +67,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </style>
 
 
-<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="site_libs/quarto-nav/quarto-nav.js"></script>
 <script src="site_libs/quarto-nav/headroom.min.js"></script>
 <script src="site_libs/clipboard/clipboard.min.js"></script>
 <script src="site_libs/quarto-search/autocomplete.umd.js"></script>
@@ -112,6 +112,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   }
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
@@ -214,6 +217,9 @@ window.Quarto = {
   <li><a href="#exploratory-analysis-visualizations" id="toc-exploratory-analysis-visualizations" class="nav-link" data-scroll-target="#exploratory-analysis-visualizations">3. Exploratory Analysis &amp; Visualizations</a>
   <ul class="collapse">
   <li><a href="#wet-vs.-dry-conditions" id="toc-wet-vs.-dry-conditions" class="nav-link" data-scroll-target="#wet-vs.-dry-conditions">Wet vs.&nbsp;Dry Conditions</a></li>
+  <li><a href="#circuit-level-position-volatility" id="toc-circuit-level-position-volatility" class="nav-link" data-scroll-target="#circuit-level-position-volatility">Circuit-Level Position Volatility</a></li>
+  <li><a href="#single-race-position-trace-app-explorer-view" id="toc-single-race-position-trace-app-explorer-view" class="nav-link" data-scroll-target="#single-race-position-trace-app-explorer-view">Single-Race Position Trace (App Explorer View)</a></li>
+  <li><a href="#exploratory-ols-weather-model" id="toc-exploratory-ols-weather-model" class="nav-link" data-scroll-target="#exploratory-ols-weather-model">Exploratory OLS Weather Model</a></li>
   </ul></li>
   <li><a href="#conclusions-limitations-next-steps" id="toc-conclusions-limitations-next-steps" class="nav-link" data-scroll-target="#conclusions-limitations-next-steps">4. Conclusions, Limitations &amp; Next Steps</a>
   <ul class="collapse">
@@ -234,7 +240,7 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<div class="quarto-title-block"><div><h1 class="title">Technical Report</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
+<div class="quarto-title-block"><div><h1 class="title">Technical Report</h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Code</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Show All Code</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Hide All Code</a></li><li><hr class="dropdown-divider"></li><li><a id="quarto-view-source" class="dropdown-item" href="javascript:void(0)" role="button">View Source</a></li></ul></div></div>
 <p class="subtitle lead">Track Weather and Lap-by-Lap Position Volatility in Formula 1 (2023–2026)</p>
 </div>
 
@@ -295,7 +301,7 @@ window.Quarto = {
 <section id="data-quality-decisions-snapshot-storage" class="level3">
 <h3 class="anchored" data-anchor-id="data-quality-decisions-snapshot-storage">Data Quality Decisions &amp; Snapshot Storage</h3>
 <ul>
-<li><strong>Lap 1 &amp; Missing Position Handling:</strong> Opening laps lack a prior lap rank (<code>position_{t-1}</code>), and incomplete out-laps or pit-lane retirements can contain missing timestamps. Rows with missing lap positions are excluded from lag differences rather than imputed so artificial rank jumps are not invented.</li>
+<li><strong>Lap 1 &amp; Missing Position Handling:</strong> Opening laps lack a prior lap rank (<span class="math inline">\(\text{position}_{t-1}\)</span>), and incomplete out-laps or pit-lane retirements can contain missing timestamps. Rows with missing lap positions are excluded from lag differences rather than imputed so artificial rank jumps are not invented.</li>
 <li><strong>Lightweight Reproducible Snapshot:</strong> Raw API pulls total &gt;40 MB and are excluded from Git tracking; a compressed analysis snapshot (<code>data/processed/race_laps_weather.csv.gz</code>, ~4 MB) is committed so any user or grader can reproduce every figure and model offline immediately.</li>
 </ul>
 </section>
@@ -310,9 +316,231 @@ window.Quarto = {
 </section>
 <section id="exploratory-analysis-visualizations" class="level2">
 <h2 class="anchored" data-anchor-id="exploratory-analysis-visualizations">3. Exploratory Analysis &amp; Visualizations</h2>
+<div id="load-data" class="cell" data-execution_count="1">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> f1_weather <span class="im">import</span> (</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    fit_weather_model,</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    plot_circuit_overtakes,</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    plot_weather_impact,</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    weather_comparison,</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">"data/processed/race_laps_weather.csv.gz"</span>)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"Loaded </span><span class="sc">{</span><span class="bu">len</span>(df)<span class="sc">:,}</span><span class="ss"> driver-laps across </span><span class="sc">{</span>df[<span class="st">'session_key'</span>]<span class="sc">.</span>nunique()<span class="sc">}</span><span class="ss"> races "</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"(</span><span class="sc">{</span><span class="bu">sorted</span>(df[<span class="st">'season'</span>].dropna().unique().tolist())<span class="sc">}</span><span class="ss">)."</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Loaded 104,130 driver-laps across 93 races ([2023, 2024, 2025, 2026]).</code></pre>
+</div>
+</div>
 <section id="wet-vs.-dry-conditions" class="level3">
 <h3 class="anchored" data-anchor-id="wet-vs.-dry-conditions">Wet vs.&nbsp;Dry Conditions</h3>
-<p>#| label: tbl-weather-comparison weather_summary = weather_comparison(df) weather_summary</p>
+<div class="cell" data-execution_count="2">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>weather_summary <span class="op">=</span> weather_comparison(df)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>weather_summary</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="tbl-weather-comparison" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="2">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl quarto-uncaptioned" id="tbl-weather-comparison-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1
+</figcaption>
+<div aria-describedby="tbl-weather-comparison-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output cell-output-display" data-execution_count="2">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">weather</th>
+<th data-quarto-table-cell-role="th">count</th>
+<th data-quarto-table-cell-role="th">mean</th>
+<th data-quarto-table-cell-role="th">median</th>
+<th data-quarto-table-cell-role="th">std</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>Dry</td>
+<td>101271</td>
+<td>0.008472</td>
+<td>0.0</td>
+<td>0.879704</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>Wet</td>
+<td>2859</td>
+<td>0.024484</td>
+<td>0.0</td>
+<td>1.222641</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div id="fig-weather-impact" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="3">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-weather-impact-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>fig_weather <span class="op">=</span> plot_weather_impact(df)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>plt.close(fig_weather.figure)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-weather-impact-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1
+</figcaption>
+</figure>
+</div>
+<ul>
+<li><strong>Sample imbalance:</strong> Across 104,130 driver-laps in 93 races, wet laps make up a relatively small share of total racing compared with dry laps, so wet-condition estimates carry wider confidence intervals.</li>
+<li><strong>Net rank movement vs.&nbsp;volatility:</strong> Because <code>positions_gained</code> is a signed lap-to-lap rank shift (<span class="math inline">\(\text{position}_{t-1} - \text{position}_t\)</span>), comparing wet and dry bars highlights how rain shifts average rank movement and uncertainty—though pit stops, safety cars, and attrition also shape lap rank changes.</li>
+</ul>
+</section>
+<section id="circuit-level-position-volatility" class="level3">
+<h3 class="anchored" data-anchor-id="circuit-level-position-volatility">Circuit-Level Position Volatility</h3>
+<div id="fig-circuit-overtakes" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="4">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-circuit-overtakes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>fig_circuit <span class="op">=</span> plot_circuit_overtakes(df)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>plt.close(fig_circuit.figure)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-circuit-overtakes-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2
+</figcaption>
+</figure>
+</div>
+<ul>
+<li><strong>Circuit differences:</strong> Cumulative rank movement varies substantially across circuits and Grand Prix events. High totals reflect a mix of overtaking opportunities, pit-stop strategy windows, safety-car periods, and retirements rather than wheel-to-wheel passes alone.</li>
+</ul>
+</section>
+<section id="single-race-position-trace-app-explorer-view" class="level3">
+<h3 class="anchored" data-anchor-id="single-race-position-trace-app-explorer-view">Single-Race Position Trace (App Explorer View)</h3>
+<p>While aggregate summaries show overall wet-vs.-dry and circuit averages, our interactive Streamlit app’s <strong>Driver &amp; Race Explorer</strong> (<code>app/streamlit_app.py</code>) lets you trace lap-by-lap positions for an individual race to see <em>when</em> order shifts happen (such as race starts, pit cycles, weather transitions, or DNFs):</p>
+<div id="fig-single-race-trace" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="5">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-single-race-trace-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>event_col <span class="op">=</span> <span class="st">"event"</span> <span class="cf">if</span> <span class="st">"event"</span> <span class="kw">in</span> df.columns <span class="cf">else</span> <span class="st">"circuit_short_name"</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>wet_races <span class="op">=</span> df[df[<span class="st">"rain"</span>] <span class="op">==</span> <span class="va">True</span>][event_col].dropna().unique() <span class="cf">if</span> <span class="st">"rain"</span> <span class="kw">in</span> df.columns <span class="cf">else</span> []</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>target_event <span class="op">=</span> wet_races[<span class="dv">0</span>] <span class="cf">if</span> <span class="bu">len</span>(wet_races) <span class="op">&gt;</span> <span class="dv">0</span> <span class="cf">else</span> df[event_col].dropna().iloc[<span class="dv">0</span>]</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>race_sub <span class="op">=</span> df[df[event_col] <span class="op">==</span> target_event].copy()</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="st">"season"</span> <span class="kw">in</span> race_sub.columns <span class="kw">and</span> race_sub[<span class="st">"season"</span>].notna().<span class="bu">any</span>():</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    target_season <span class="op">=</span> race_sub[<span class="st">"season"</span>].dropna().iloc[<span class="dv">0</span>]</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    race_sub <span class="op">=</span> race_sub[race_sub[<span class="st">"season"</span>] <span class="op">==</span> target_season]</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    race_title <span class="op">=</span> <span class="ss">f"</span><span class="sc">{</span><span class="bu">int</span>(target_season)<span class="sc">}</span><span class="ss"> — </span><span class="sc">{</span>target_event<span class="sc">}</span><span class="ss">"</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span>:</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    race_title <span class="op">=</span> <span class="bu">str</span>(target_event)</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="dv">5</span>))</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _, g <span class="kw">in</span> race_sub.groupby(<span class="st">"driver_id"</span>):</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    g_sorted <span class="op">=</span> g.sort_values(<span class="st">"lap_number"</span>)</span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>    ax.plot(g_sorted[<span class="st">"lap_number"</span>], g_sorted[<span class="st">"position"</span>], linewidth<span class="op">=</span><span class="fl">1.3</span>, alpha<span class="op">=</span><span class="fl">0.85</span>)</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>ax.invert_yaxis()</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>ax.set_yticks(<span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">21</span>, <span class="dv">2</span>))</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"Lap Number"</span>)</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"Race Position (1 = P1)"</span>)</span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="ss">f"Lap-by-Lap Position Trace: </span><span class="sc">{</span>race_title<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>ax.spines[<span class="st">"top"</span>].set_visible(<span class="va">False</span>)</span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>ax.spines[<span class="st">"right"</span>].set_visible(<span class="va">False</span>)</span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>plt.close(fig)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-single-race-trace-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3
+</figcaption>
+</figure>
+</div>
+</section>
+<section id="exploratory-ols-weather-model" class="level3">
+<h3 class="anchored" data-anchor-id="exploratory-ols-weather-model">Exploratory OLS Weather Model</h3>
+<div id="ols-model" class="cell" data-execution_count="6">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> fit_weather_model(df)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(model.summary().as_text())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:       positions_gained   R-squared:                       0.000
+Model:                            OLS   Adj. R-squared:                 -0.000
+Method:                 Least Squares   F-statistic:                    0.1718
+Date:                Tue, 15 Dec 2026   Prob (F-statistic):               1.00
+Time:                        16:21:21   Log-Likelihood:            -1.3572e+05
+No. Observations:              104130   AIC:                         2.715e+05
+Df Residuals:                  104103   BIC:                         2.718e+05
+Df Model:                          26                                         
+Covariance Type:                  HC3                                         
+==================================================================================================
+                                     coef    std err          z      P&gt;|z|      [0.025      0.975]
+--------------------------------------------------------------------------------------------------
+Intercept                          0.0070      0.014      0.487      0.626      -0.021       0.035
+C(event)[T.Baku]                   0.0051      0.019      0.274      0.784      -0.032       0.042
+C(event)[T.Catalunya]              0.0027      0.019      0.139      0.890      -0.035       0.041
+C(event)[T.Hungaroring]           -0.0018      0.018     -0.099      0.921      -0.037       0.034
+C(event)[T.Imola]                  0.0004      0.022      0.018      0.986      -0.042       0.043
+C(event)[T.Interlagos]            -0.0031      0.019     -0.157      0.875      -0.041       0.035
+C(event)[T.Jeddah]                -0.0011      0.019     -0.060      0.952      -0.039       0.036
+C(event)[T.Kuala Lumpur]           0.0367      0.048      0.758      0.448      -0.058       0.132
+C(event)[T.Las Vegas]          -6.163e-05      0.023     -0.003      0.998      -0.045       0.045
+C(event)[T.Lusail]                 0.0010      0.024      0.041      0.967      -0.045       0.047
+C(event)[T.Madring]               -0.0070      0.024     -0.289      0.773      -0.054       0.040
+C(event)[T.Melbourne]              0.0152      0.019      0.817      0.414      -0.021       0.052
+C(event)[T.Mexico City]           -0.0029      0.018     -0.161      0.872      -0.038       0.032
+C(event)[T.Miami]                  0.0007      0.018      0.036      0.971      -0.036       0.037
+C(event)[T.Monte Carlo]            0.0037      0.015      0.238      0.812      -0.027       0.034
+C(event)[T.Montreal]               0.0106      0.018      0.576      0.564      -0.025       0.047
+C(event)[T.Monza]                 -0.0010      0.020     -0.050      0.960      -0.040       0.038
+C(event)[T.Sakhir]                -0.0006      0.026     -0.025      0.980      -0.052       0.051
+C(event)[T.Shanghai]              -0.0007      0.022     -0.031      0.976      -0.044       0.043
+C(event)[T.Silverstone]            0.0080      0.020      0.401      0.689      -0.031       0.047
+C(event)[T.Singapore]              0.0002      0.017      0.012      0.990      -0.034       0.034
+C(event)[T.Spa-Francorchamps]     -0.0050      0.022     -0.224      0.823      -0.049       0.039
+C(event)[T.Spielberg]             -0.0018      0.018     -0.099      0.921      -0.038       0.034
+C(event)[T.Suzuka]                 0.0019      0.020      0.095      0.924      -0.037       0.040
+C(event)[T.Yas Marina Circuit]    -0.0039      0.022     -0.179      0.858      -0.046       0.039
+C(event)[T.Zandvoort]              0.0013      0.019      0.071      0.944      -0.036       0.039
+rain                               0.0138      0.024      0.578      0.563      -0.033       0.061
+==============================================================================
+Omnibus:                    93753.133   Durbin-Watson:                   1.900
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):         11276874.192
+Skew:                          -3.881   Prob(JB):                         0.00
+Kurtosis:                      53.387   Cond. No.                         26.2
+==============================================================================
+
+Notes:
+[1] Standard Errors are heteroscedasticity robust (HC3)</code></pre>
+</div>
+</div>
+<ul>
+<li><strong>Interpreting the model:</strong> The OLS output summarizes linear associations between recorded weather features and lap-level position changes across the dataset. Because individual lap rank changes are noisy and heavily influenced by race strategy, safety cars, and car performance, linear weather terms explain only a modest share of lap-to-lap variation and should be read as exploratory associations rather than causal effects.</li>
+</ul>
+<hr>
 </section>
 </section>
 <section id="conclusions-limitations-next-steps" class="level2">
@@ -343,13 +571,13 @@ window.Quarto = {
 <section id="group-contributions" class="level3">
 <h3 class="anchored" data-anchor-id="group-contributions">Group Contributions</h3>
 <ul>
-<li><strong>Trieste Cerny:</strong> Repository setup, data pipeline/cleaning contributions, multi-season driver support, interactive Streamlit app development, and Quarto report/site work.</li>
-<li><strong>Sarah Cerny:</strong> Weather data acquisition/cleaning, exploratory visualizations and weather comparisons, modeling/analysis work, and Quarto report/site work.</li>
+<li><strong>Trieste Cerny:</strong> Repository setup, data pipeline/cleaning contributions, multi-season driver support, interactive Streamlit app first tab development including gifs, and Quarto report/site work.</li>
+<li><strong>Sarah Cerny:</strong> Weather data acquisition/cleaning, exploratory visualizations and weather comparisons, modeling/analysis work, interactive Streamlit app development and Quarto report/site work.</li>
 </ul>
 </section>
 <section id="ai-assistance-disclosure" class="level3">
 <h3 class="anchored" data-anchor-id="ai-assistance-disclosure">AI Assistance Disclosure</h3>
-<p>We used AI assistance to help structure code for our Streamlit app, debug plotting/app/Quarto issues, and organize prose. All code, figures, numbers, and interpretations were checked and verified by us against <code>data/processed/race_laps_weather.csv.gz</code> and the <code>f1_weather</code> package.</p>
+<p>We used AI assistance to help structure code for our Streamlit app, and debug Quarto issues. All code, figures, numbers, and interpretations were checked and verified by us against <code>data/processed/race_laps_weather.csv.gz</code> and the <code>f1_weather</code> package.</p>
 
 
 <!-- -->
@@ -809,82 +1037,174 @@ window.Quarto = {
     }
   });
   </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Technical Report"</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Track Weather and Lap-by-Lap Position Volatility in Formula 1 (2023–2026)"</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="an">author:</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">  - "Trieste Cerny"</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="co">  - "Sarah Cerny"</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> "December 16, 2026"</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="fu">## 1. Motivating Question &amp; Scope</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>Wet races are widely viewed as Formula 1's most unpredictable events. When rain hits a circuit, grip levels drop, tire compound choices diverge, and driver skill plays a larger role relative to pure aerodynamic efficiency. At the same time, wet races frequently feature Virtual Safety Cars, full Safety Cars, pit-lane congestion, and mechanical or crash retirements—all of which also shift race classifications.</span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>This project investigates:</span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="at">&gt; **How do recorded rain and track temperature relate to lap-to-lap driver position changes across Formula 1 Grand Prix races from 2023 to 2026, and which circuits exhibit the highest position volatility?**</span></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="fu">### Unit of Observation &amp; Outcome Definition</span></span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Unit of observation:** One **driver-lap** (`session_key`, `driver_id`, `lap_number`), yielding **104,130 driver-laps** across **93 Grand Prix races** from the <span class="in">`2023`</span>, <span class="in">`2024`</span>, <span class="in">`2025`</span>, and <span class="in">`2026`</span> seasons.</span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Primary outcome (`positions_gained` and `overtakes`):** Because public lap timing tables record classification rank at the end of each lap rather than telemetry-verified on-track passes, we define <span class="in">`positions_gained`</span> as $\text{position}_{t-1} - \text{position}_t$ (positive when a driver moves forward) and `overtakes` as $\vert{}\text{position}_{t-1} - \text{position}_t\vert{}$ (total rank movement on that lap).</span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>---</span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="fu">## 2. Data Acquisition, Preparation &amp; Ethics</span></span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="fu">### Data Sources &amp; Custom Curation</span></span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>No single public table joins lap-by-lap Formula 1 race classifications with synchronized trackside weather sensors across multiple seasons. We built a custom, reproducible acquisition pipeline in <span class="in">`f1_weather`</span>:</span>
-<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**OpenF1 API (`f1_weather.acquisition`):** Queries <span class="in">`/v1/sessions`</span> (<span class="in">`session_type="Race"`</span>), <span class="in">`/v1/laps`</span>, <span class="in">`/v1/position`</span>, and <span class="in">`/v1/weather`</span> across <span class="in">`2023–2026`</span> (collected December 2026). The downloader handles missing/unreleased endpoints gracefully and records <span class="in">`session_key`</span>, <span class="in">`season`</span>, <span class="in">`event`</span> (<span class="in">`circuit_short_name`</span>), and UTC timestamps.</span>
-<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Open-Meteo Historical Weather API (`f1_weather.open_meteo`):** Provides circuit-coordinate meteorological validation and external weather context (<span class="in">`rain`</span>, temperature, wind) for Grand Prix dates.</span>
-<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**As-Of Temporal Alignment (`f1_weather.cleaning` &amp; `f1_weather.pipeline`):** Weather sensors sample at ~1-minute intervals whereas lap completions occur every ~70–110 seconds. Using `pandas.merge_asof(..., direction="backward")` grouped by `session_key`, each driver-lap is matched to the **most recent weather observation at or before** that lap's timestamp, preventing temporal look-ahead bias.</span>
-<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="fu">### Data Quality Decisions &amp; Snapshot Storage</span></span>
-<span id="cb1-34"><a href="#cb1-34" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Lap 1 &amp; Missing Position Handling:** Opening laps lack a prior lap rank (<span class="in">`position_{t-1}`</span>), and incomplete out-laps or pit-lane retirements can contain missing timestamps. Rows with missing lap positions are excluded from lag differences rather than imputed so artificial rank jumps are not invented.</span>
-<span id="cb1-35"><a href="#cb1-35" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Lightweight Reproducible Snapshot:** Raw API pulls total &gt;40 MB and are excluded from Git tracking; a compressed analysis snapshot (<span class="in">`data/processed/race_laps_weather.csv.gz`</span>, ~4 MB) is committed so any user or grader can reproduce every figure and model offline immediately.</span>
-<span id="cb1-36"><a href="#cb1-36" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-37"><a href="#cb1-37" aria-hidden="true" tabindex="-1"></a><span class="fu">### Ethics &amp; Source Restrictions</span></span>
-<span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Public Non-Personal Telemetry:** All data come from public motorsports timing and weather APIs (<span class="co">[</span><span class="ot">OpenF1</span><span class="co">](https://openf1.org/)</span> and <span class="co">[</span><span class="ot">Open-Meteo</span><span class="co">](https://open-meteo.com/)</span>) with no private user records or PII.</span>
-<span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Analytical Transparency:** We explicitly distinguish *lap-to-lap rank shifts* from confirmed on-track overtakes so readers do not over-interpret pit-stop shuffles as wheel-to-wheel passes.</span>
-<span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>---</span>
-<span id="cb1-42"><a href="#cb1-42" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-43"><a href="#cb1-43" aria-hidden="true" tabindex="-1"></a><span class="fu">## 3. Exploratory Analysis &amp; Visualizations</span></span>
-<span id="cb1-44"><a href="#cb1-44" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-45"><a href="#cb1-45" aria-hidden="true" tabindex="-1"></a><span class="fu">### Wet vs. Dry Conditions</span></span>
-<span id="cb1-46"><a href="#cb1-46" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-49"><a href="#cb1-49" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
-<span id="cb1-50"><a href="#cb1-50" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-weather-comparison</span></span>
-<span id="cb1-51"><a href="#cb1-51" aria-hidden="true" tabindex="-1"></a>weather_summary <span class="op">=</span> weather_comparison(df)</span>
-<span id="cb1-52"><a href="#cb1-52" aria-hidden="true" tabindex="-1"></a>weather_summary</span>
-<span id="cb1-53"><a href="#cb1-53" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-54"><a href="#cb1-54" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-55"><a href="#cb1-55" aria-hidden="true" tabindex="-1"></a><span class="co">## 4. Conclusions, Limitations &amp; Next Steps</span></span>
-<span id="cb1-56"><a href="#cb1-56" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-57"><a href="#cb1-57" aria-hidden="true" tabindex="-1"></a><span class="co">### Direct Answer</span></span>
-<span id="cb1-58"><a href="#cb1-58" aria-hidden="true" tabindex="-1"></a>Across <span class="op">**</span><span class="dv">93</span> Grand Prix races<span class="op">**</span> (<span class="op">**</span><span class="dv">104</span>,<span class="dv">130</span> driver<span class="op">-</span>laps<span class="op">**</span>) <span class="im">from</span> <span class="op">**</span><span class="dv">2023</span> to <span class="dv">2026</span><span class="op">**</span>, wet conditions <span class="kw">and</span> circuit differences coincide <span class="cf">with</span> distinct lap<span class="op">-</span>to<span class="op">-</span>lap position movement, but lap rank changes are shaped by race events—such <span class="im">as</span> pit stops, safety cars, <span class="kw">and</span> retirements—as well <span class="im">as</span> weather. Rather than proving that rain alone causes more passes, the evidence highlights how weather shifts interact <span class="cf">with</span> race dynamics <span class="kw">and</span> how volatility varies across circuits.</span>
-<span id="cb1-59"><a href="#cb1-59" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-60"><a href="#cb1-60" aria-hidden="true" tabindex="-1"></a><span class="co">### Limitations</span></span>
-<span id="cb1-61"><a href="#cb1-61" aria-hidden="true" tabindex="-1"></a><span class="op">*</span> <span class="op">**</span>Wet vs. dry <span class="kw">class</span> imbalance:<span class="op">**</span> Wet laps are a minority of total race laps, making wet<span class="op">-</span>weather averages <span class="kw">and</span> model estimates less precise than dry baselines.</span>
-<span id="cb1-62"><a href="#cb1-62" aria-hidden="true" tabindex="-1"></a><span class="op">*</span> <span class="op">**</span>Rank shifts $\neq$ confirmed passes:<span class="op">**</span> A change <span class="kw">in</span> lap classification rank can come <span class="im">from</span> pit<span class="op">-</span>stop cycles, timing gaps, penalties, <span class="kw">or</span> DNFs rather than an on<span class="op">-</span>track overtake.</span>
-<span id="cb1-63"><a href="#cb1-63" aria-hidden="true" tabindex="-1"></a><span class="op">*</span> <span class="op">**</span>Observational data (non<span class="op">-</span>causal):<span class="op">**</span> OLS estimates describe linear associations <span class="kw">in</span> historical race data <span class="kw">and</span> do <span class="kw">not</span> isolate causal effects of rain <span class="kw">or</span> track temperature.</span>
-<span id="cb1-64"><a href="#cb1-64" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-65"><a href="#cb1-65" aria-hidden="true" tabindex="-1"></a><span class="co">### Next Steps</span></span>
-<span id="cb1-66"><a href="#cb1-66" aria-hidden="true" tabindex="-1"></a><span class="op">*</span> Add pit<span class="op">-</span>stop indicators, tire compound stints, <span class="kw">and</span> safety<span class="op">-</span>car<span class="op">/</span>VSC periods to separate strategic rank shifts <span class="im">from</span> racing passes.</span>
-<span id="cb1-67"><a href="#cb1-67" aria-hidden="true" tabindex="-1"></a><span class="op">*</span> Test race<span class="op">-</span>level <span class="kw">or</span> mixed<span class="op">-</span>effects specifications that account <span class="cf">for</span> correlation among laps within the same race.</span>
-<span id="cb1-68"><a href="#cb1-68" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-69"><a href="#cb1-69" aria-hidden="true" tabindex="-1"></a><span class="op">---</span></span>
-<span id="cb1-70"><a href="#cb1-70" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-71"><a href="#cb1-71" aria-hidden="true" tabindex="-1"></a><span class="co">## 5. Group Contributions &amp; AI Assistance Disclosure</span></span>
-<span id="cb1-72"><a href="#cb1-72" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-73"><a href="#cb1-73" aria-hidden="true" tabindex="-1"></a><span class="co">### Group Contributions</span></span>
-<span id="cb1-74"><a href="#cb1-74" aria-hidden="true" tabindex="-1"></a><span class="op">*</span> <span class="op">**</span>Trieste Cerny:<span class="op">**</span> Repository setup, data pipeline<span class="op">/</span>cleaning contributions, multi<span class="op">-</span>season driver support, interactive Streamlit app development, <span class="kw">and</span> Quarto report<span class="op">/</span>site work.</span>
-<span id="cb1-75"><a href="#cb1-75" aria-hidden="true" tabindex="-1"></a><span class="op">*</span> <span class="op">**</span>Sarah Cerny:<span class="op">**</span> Weather data acquisition<span class="op">/</span>cleaning, exploratory visualizations <span class="kw">and</span> weather comparisons, modeling<span class="op">/</span>analysis work, <span class="kw">and</span> Quarto report<span class="op">/</span>site work.</span>
-<span id="cb1-76"><a href="#cb1-76" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-77"><a href="#cb1-77" aria-hidden="true" tabindex="-1"></a><span class="co">### AI Assistance Disclosure</span></span>
-<span id="cb1-78"><a href="#cb1-78" aria-hidden="true" tabindex="-1"></a>We used AI assistance to <span class="bu">help</span> structure code <span class="cf">for</span> our Streamlit app, debug plotting<span class="op">/</span>app<span class="op">/</span>Quarto issues, <span class="kw">and</span> organize prose. All code, figures, numbers, <span class="kw">and</span> interpretations were checked <span class="kw">and</span> verified by us against `data<span class="op">/</span>processed<span class="op">/</span>race_laps_weather.csv.gz` <span class="kw">and</span> the `f1_weather` package.</span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Technical Report"</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Track Weather and Lap-by-Lap Position Volatility in Formula 1 (2023–2026)"</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="an">author:</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="co">  - "Trieste Cerny"</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="co">  - "Sarah Cerny"</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> "December 16, 2026"</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="co">  html:</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="co">    toc: true</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="co">    code-fold: true</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a><span class="fu">## 1. Motivating Question &amp; Scope</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>Wet races are widely viewed as Formula 1's most unpredictable events. When rain hits a circuit, grip levels drop, tire compound choices diverge, and driver skill plays a larger role relative to pure aerodynamic efficiency. At the same time, wet races frequently feature Virtual Safety Cars, full Safety Cars, pit-lane congestion, and mechanical or crash retirements—all of which also shift race classifications.</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>This project investigates:</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a><span class="at">&gt; **How do recorded rain and track temperature relate to lap-to-lap driver position changes across Formula 1 Grand Prix races from 2023 to 2026, and which circuits exhibit the highest position volatility?**</span></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a><span class="fu">### Unit of Observation &amp; Outcome Definition</span></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Unit of observation:** One **driver-lap** (`session_key`, `driver_id`, `lap_number`), yielding **104,130 driver-laps** across **93 Grand Prix races** from the <span class="in">`2023`</span>, <span class="in">`2024`</span>, <span class="in">`2025`</span>, and <span class="in">`2026`</span> seasons.</span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Primary outcome (`positions_gained` and `overtakes`):** Because public lap timing tables record classification rank at the end of each lap rather than telemetry-verified on-track passes, we define <span class="in">`positions_gained`</span> as $\text{position}_{t-1} - \text{position}_t$ (positive when a driver moves forward) and `overtakes` as $\vert{}\text{position}_{t-1} - \text{position}_t\vert{}$ (total rank movement on that lap).</span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>---</span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a><span class="fu">## 2. Data Acquisition, Preparation &amp; Ethics</span></span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a><span class="fu">### Data Sources &amp; Custom Curation</span></span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a>No single public table joins lap-by-lap Formula 1 race classifications with synchronized trackside weather sensors across multiple seasons. We built a custom, reproducible acquisition pipeline in <span class="in">`f1_weather`</span>:</span>
+<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**OpenF1 API (`f1_weather.acquisition`):** Queries <span class="in">`/v1/sessions`</span> (<span class="in">`session_type="Race"`</span>), <span class="in">`/v1/laps`</span>, <span class="in">`/v1/position`</span>, and <span class="in">`/v1/weather`</span> across <span class="in">`2023–2026`</span> (collected December 2026). The downloader handles missing/unreleased endpoints gracefully and records <span class="in">`session_key`</span>, <span class="in">`season`</span>, <span class="in">`event`</span> (<span class="in">`circuit_short_name`</span>), and UTC timestamps.</span>
+<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Open-Meteo Historical Weather API (`f1_weather.open_meteo`):** Provides circuit-coordinate meteorological validation and external weather context (<span class="in">`rain`</span>, temperature, wind) for Grand Prix dates.</span>
+<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**As-Of Temporal Alignment (`f1_weather.cleaning` &amp; `f1_weather.pipeline`):** Weather sensors sample at ~1-minute intervals whereas lap completions occur every ~70–110 seconds. Using `pandas.merge_asof(..., direction="backward")` grouped by `session_key`, each driver-lap is matched to the **most recent weather observation at or before** that lap's timestamp, preventing temporal look-ahead bias.</span>
+<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-37"><a href="#cb9-37" aria-hidden="true" tabindex="-1"></a><span class="fu">### Data Quality Decisions &amp; Snapshot Storage</span></span>
+<span id="cb9-38"><a href="#cb9-38" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Lap 1 &amp; Missing Position Handling:** Opening laps lack a prior lap rank ($\text{position}_{t-1}$), and incomplete out-laps or pit-lane retirements can contain missing timestamps. Rows with missing lap positions are excluded from lag differences rather than imputed so artificial rank jumps are not invented.</span>
+<span id="cb9-39"><a href="#cb9-39" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Lightweight Reproducible Snapshot:** Raw API pulls total &gt;40 MB and are excluded from Git tracking; a compressed analysis snapshot (<span class="in">`data/processed/race_laps_weather.csv.gz`</span>, ~4 MB) is committed so any user or grader can reproduce every figure and model offline immediately.</span>
+<span id="cb9-40"><a href="#cb9-40" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-41"><a href="#cb9-41" aria-hidden="true" tabindex="-1"></a><span class="fu">### Ethics &amp; Source Restrictions</span></span>
+<span id="cb9-42"><a href="#cb9-42" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Public Non-Personal Telemetry:** All data come from public motorsports timing and weather APIs (<span class="co">[</span><span class="ot">OpenF1</span><span class="co">](https://openf1.org/)</span> and <span class="co">[</span><span class="ot">Open-Meteo</span><span class="co">](https://open-meteo.com/)</span>) with no private user records or PII.</span>
+<span id="cb9-43"><a href="#cb9-43" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Analytical Transparency:** We explicitly distinguish *lap-to-lap rank shifts* from confirmed on-track overtakes so readers do not over-interpret pit-stop shuffles as wheel-to-wheel passes.</span>
+<span id="cb9-44"><a href="#cb9-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-45"><a href="#cb9-45" aria-hidden="true" tabindex="-1"></a>---</span>
+<span id="cb9-46"><a href="#cb9-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-47"><a href="#cb9-47" aria-hidden="true" tabindex="-1"></a><span class="fu">## 3. Exploratory Analysis &amp; Visualizations</span></span>
+<span id="cb9-48"><a href="#cb9-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-51"><a href="#cb9-51" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb9-52"><a href="#cb9-52" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: load-data</span></span>
+<span id="cb9-53"><a href="#cb9-53" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb9-54"><a href="#cb9-54" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb9-55"><a href="#cb9-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-56"><a href="#cb9-56" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> f1_weather <span class="im">import</span> (</span>
+<span id="cb9-57"><a href="#cb9-57" aria-hidden="true" tabindex="-1"></a>    fit_weather_model,</span>
+<span id="cb9-58"><a href="#cb9-58" aria-hidden="true" tabindex="-1"></a>    plot_circuit_overtakes,</span>
+<span id="cb9-59"><a href="#cb9-59" aria-hidden="true" tabindex="-1"></a>    plot_weather_impact,</span>
+<span id="cb9-60"><a href="#cb9-60" aria-hidden="true" tabindex="-1"></a>    weather_comparison,</span>
+<span id="cb9-61"><a href="#cb9-61" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-62"><a href="#cb9-62" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-63"><a href="#cb9-63" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">"data/processed/race_laps_weather.csv.gz"</span>)</span>
+<span id="cb9-64"><a href="#cb9-64" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(</span>
+<span id="cb9-65"><a href="#cb9-65" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"Loaded </span><span class="sc">{</span><span class="bu">len</span>(df)<span class="sc">:,}</span><span class="ss"> driver-laps across </span><span class="sc">{</span>df[<span class="st">'session_key'</span>]<span class="sc">.</span>nunique()<span class="sc">}</span><span class="ss"> races "</span></span>
+<span id="cb9-66"><a href="#cb9-66" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"(</span><span class="sc">{</span><span class="bu">sorted</span>(df[<span class="st">'season'</span>].dropna().unique().tolist())<span class="sc">}</span><span class="ss">)."</span></span>
+<span id="cb9-67"><a href="#cb9-67" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-68"><a href="#cb9-68" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-69"><a href="#cb9-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-70"><a href="#cb9-70" aria-hidden="true" tabindex="-1"></a><span class="fu">### Wet vs. Dry Conditions</span></span>
+<span id="cb9-71"><a href="#cb9-71" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-74"><a href="#cb9-74" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb9-75"><a href="#cb9-75" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-weather-comparison</span></span>
+<span id="cb9-76"><a href="#cb9-76" aria-hidden="true" tabindex="-1"></a>weather_summary <span class="op">=</span> weather_comparison(df)</span>
+<span id="cb9-77"><a href="#cb9-77" aria-hidden="true" tabindex="-1"></a>weather_summary</span>
+<span id="cb9-78"><a href="#cb9-78" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-79"><a href="#cb9-79" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-82"><a href="#cb9-82" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb9-83"><a href="#cb9-83" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-weather-impact</span></span>
+<span id="cb9-84"><a href="#cb9-84" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Mean lap-to-lap position change (±95% CI) in wet versus dry race conditions across 2023–2026."</span></span>
+<span id="cb9-85"><a href="#cb9-85" aria-hidden="true" tabindex="-1"></a>fig_weather <span class="op">=</span> plot_weather_impact(df)</span>
+<span id="cb9-86"><a href="#cb9-86" aria-hidden="true" tabindex="-1"></a>plt.close(fig_weather.figure)</span>
+<span id="cb9-87"><a href="#cb9-87" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-88"><a href="#cb9-88" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-89"><a href="#cb9-89" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Sample imbalance:** Across 104,130 driver-laps in 93 races, wet laps make up a relatively small share of total racing compared with dry laps, so wet-condition estimates carry wider confidence intervals.</span>
+<span id="cb9-90"><a href="#cb9-90" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Net rank movement vs. volatility:** Because <span class="in">`positions_gained`</span> is a signed lap-to-lap rank shift ($\text{position}_{t-1} - \text{position}_t$), comparing wet and dry bars highlights how rain shifts average rank movement and uncertainty—though pit stops, safety cars, and attrition also shape lap rank changes.</span>
+<span id="cb9-91"><a href="#cb9-91" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-92"><a href="#cb9-92" aria-hidden="true" tabindex="-1"></a><span class="fu">### Circuit-Level Position Volatility</span></span>
+<span id="cb9-93"><a href="#cb9-93" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-96"><a href="#cb9-96" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb9-97"><a href="#cb9-97" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-circuit-overtakes</span></span>
+<span id="cb9-98"><a href="#cb9-98" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Cumulative lap-to-lap rank movement by circuit/event across 2023–2026."</span></span>
+<span id="cb9-99"><a href="#cb9-99" aria-hidden="true" tabindex="-1"></a>fig_circuit <span class="op">=</span> plot_circuit_overtakes(df)</span>
+<span id="cb9-100"><a href="#cb9-100" aria-hidden="true" tabindex="-1"></a>plt.close(fig_circuit.figure)</span>
+<span id="cb9-101"><a href="#cb9-101" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-102"><a href="#cb9-102" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-103"><a href="#cb9-103" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Circuit differences:** Cumulative rank movement varies substantially across circuits and Grand Prix events. High totals reflect a mix of overtaking opportunities, pit-stop strategy windows, safety-car periods, and retirements rather than wheel-to-wheel passes alone.</span>
+<span id="cb9-104"><a href="#cb9-104" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-105"><a href="#cb9-105" aria-hidden="true" tabindex="-1"></a><span class="fu">### Single-Race Position Trace (App Explorer View)</span></span>
+<span id="cb9-106"><a href="#cb9-106" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-107"><a href="#cb9-107" aria-hidden="true" tabindex="-1"></a>While aggregate summaries show overall wet-vs.-dry and circuit averages, our interactive Streamlit app's **Driver &amp; Race Explorer** (<span class="in">`app/streamlit_app.py`</span>) lets you trace lap-by-lap positions for an individual race to see *when* order shifts happen (such as race starts, pit cycles, weather transitions, or DNFs):</span>
+<span id="cb9-108"><a href="#cb9-108" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-111"><a href="#cb9-111" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb9-112"><a href="#cb9-112" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-single-race-trace</span></span>
+<span id="cb9-113"><a href="#cb9-113" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Lap-by-lap driver position trace for a single Grand Prix, illustrating how rank shifts unfold across laps."</span></span>
+<span id="cb9-114"><a href="#cb9-114" aria-hidden="true" tabindex="-1"></a>event_col <span class="op">=</span> <span class="st">"event"</span> <span class="cf">if</span> <span class="st">"event"</span> <span class="kw">in</span> df.columns <span class="cf">else</span> <span class="st">"circuit_short_name"</span></span>
+<span id="cb9-115"><a href="#cb9-115" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-116"><a href="#cb9-116" aria-hidden="true" tabindex="-1"></a>wet_races <span class="op">=</span> df[df[<span class="st">"rain"</span>] <span class="op">==</span> <span class="va">True</span>][event_col].dropna().unique() <span class="cf">if</span> <span class="st">"rain"</span> <span class="kw">in</span> df.columns <span class="cf">else</span> []</span>
+<span id="cb9-117"><a href="#cb9-117" aria-hidden="true" tabindex="-1"></a>target_event <span class="op">=</span> wet_races[<span class="dv">0</span>] <span class="cf">if</span> <span class="bu">len</span>(wet_races) <span class="op">&gt;</span> <span class="dv">0</span> <span class="cf">else</span> df[event_col].dropna().iloc[<span class="dv">0</span>]</span>
+<span id="cb9-118"><a href="#cb9-118" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-119"><a href="#cb9-119" aria-hidden="true" tabindex="-1"></a>race_sub <span class="op">=</span> df[df[event_col] <span class="op">==</span> target_event].copy()</span>
+<span id="cb9-120"><a href="#cb9-120" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="st">"season"</span> <span class="kw">in</span> race_sub.columns <span class="kw">and</span> race_sub[<span class="st">"season"</span>].notna().<span class="bu">any</span>():</span>
+<span id="cb9-121"><a href="#cb9-121" aria-hidden="true" tabindex="-1"></a>    target_season <span class="op">=</span> race_sub[<span class="st">"season"</span>].dropna().iloc[<span class="dv">0</span>]</span>
+<span id="cb9-122"><a href="#cb9-122" aria-hidden="true" tabindex="-1"></a>    race_sub <span class="op">=</span> race_sub[race_sub[<span class="st">"season"</span>] <span class="op">==</span> target_season]</span>
+<span id="cb9-123"><a href="#cb9-123" aria-hidden="true" tabindex="-1"></a>    race_title <span class="op">=</span> <span class="ss">f"</span><span class="sc">{</span><span class="bu">int</span>(target_season)<span class="sc">}</span><span class="ss"> — </span><span class="sc">{</span>target_event<span class="sc">}</span><span class="ss">"</span></span>
+<span id="cb9-124"><a href="#cb9-124" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span>:</span>
+<span id="cb9-125"><a href="#cb9-125" aria-hidden="true" tabindex="-1"></a>    race_title <span class="op">=</span> <span class="bu">str</span>(target_event)</span>
+<span id="cb9-126"><a href="#cb9-126" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-127"><a href="#cb9-127" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">9</span>, <span class="dv">5</span>))</span>
+<span id="cb9-128"><a href="#cb9-128" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> _, g <span class="kw">in</span> race_sub.groupby(<span class="st">"driver_id"</span>):</span>
+<span id="cb9-129"><a href="#cb9-129" aria-hidden="true" tabindex="-1"></a>    g_sorted <span class="op">=</span> g.sort_values(<span class="st">"lap_number"</span>)</span>
+<span id="cb9-130"><a href="#cb9-130" aria-hidden="true" tabindex="-1"></a>    ax.plot(g_sorted[<span class="st">"lap_number"</span>], g_sorted[<span class="st">"position"</span>], linewidth<span class="op">=</span><span class="fl">1.3</span>, alpha<span class="op">=</span><span class="fl">0.85</span>)</span>
+<span id="cb9-131"><a href="#cb9-131" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-132"><a href="#cb9-132" aria-hidden="true" tabindex="-1"></a>ax.invert_yaxis()</span>
+<span id="cb9-133"><a href="#cb9-133" aria-hidden="true" tabindex="-1"></a>ax.set_yticks(<span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">21</span>, <span class="dv">2</span>))</span>
+<span id="cb9-134"><a href="#cb9-134" aria-hidden="true" tabindex="-1"></a>ax.set_xlabel(<span class="st">"Lap Number"</span>)</span>
+<span id="cb9-135"><a href="#cb9-135" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"Race Position (1 = P1)"</span>)</span>
+<span id="cb9-136"><a href="#cb9-136" aria-hidden="true" tabindex="-1"></a>ax.set_title(<span class="ss">f"Lap-by-Lap Position Trace: </span><span class="sc">{</span>race_title<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb9-137"><a href="#cb9-137" aria-hidden="true" tabindex="-1"></a>ax.spines[<span class="st">"top"</span>].set_visible(<span class="va">False</span>)</span>
+<span id="cb9-138"><a href="#cb9-138" aria-hidden="true" tabindex="-1"></a>ax.spines[<span class="st">"right"</span>].set_visible(<span class="va">False</span>)</span>
+<span id="cb9-139"><a href="#cb9-139" aria-hidden="true" tabindex="-1"></a>fig.tight_layout()</span>
+<span id="cb9-140"><a href="#cb9-140" aria-hidden="true" tabindex="-1"></a>plt.close(fig)</span>
+<span id="cb9-141"><a href="#cb9-141" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-142"><a href="#cb9-142" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-143"><a href="#cb9-143" aria-hidden="true" tabindex="-1"></a><span class="fu">### Exploratory OLS Weather Model</span></span>
+<span id="cb9-144"><a href="#cb9-144" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-147"><a href="#cb9-147" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb9-148"><a href="#cb9-148" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: ols-model</span></span>
+<span id="cb9-149"><a href="#cb9-149" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> fit_weather_model(df)</span>
+<span id="cb9-150"><a href="#cb9-150" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(model.summary().as_text())</span>
+<span id="cb9-151"><a href="#cb9-151" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb9-152"><a href="#cb9-152" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-153"><a href="#cb9-153" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Interpreting the model:** The OLS output summarizes linear associations between recorded weather features and lap-level position changes across the dataset. Because individual lap rank changes are noisy and heavily influenced by race strategy, safety cars, and car performance, linear weather terms explain only a modest share of lap-to-lap variation and should be read as exploratory associations rather than causal effects.</span>
+<span id="cb9-154"><a href="#cb9-154" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-155"><a href="#cb9-155" aria-hidden="true" tabindex="-1"></a>---</span>
+<span id="cb9-156"><a href="#cb9-156" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-157"><a href="#cb9-157" aria-hidden="true" tabindex="-1"></a><span class="fu">## 4. Conclusions, Limitations &amp; Next Steps</span></span>
+<span id="cb9-158"><a href="#cb9-158" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-159"><a href="#cb9-159" aria-hidden="true" tabindex="-1"></a><span class="fu">### Direct Answer</span></span>
+<span id="cb9-160"><a href="#cb9-160" aria-hidden="true" tabindex="-1"></a>Across **93 Grand Prix races** (**104,130 driver-laps**) from **2023 to 2026**, wet conditions and circuit differences coincide with distinct lap-to-lap position movement, but lap rank changes are shaped by race events—such as pit stops, safety cars, and retirements—as well as weather. Rather than proving that rain alone causes more passes, the evidence highlights how weather shifts interact with race dynamics and how volatility varies across circuits.</span>
+<span id="cb9-161"><a href="#cb9-161" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-162"><a href="#cb9-162" aria-hidden="true" tabindex="-1"></a><span class="fu">### Limitations</span></span>
+<span id="cb9-163"><a href="#cb9-163" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Wet vs. dry class imbalance:** Wet laps are a minority of total race laps, making wet-weather averages and model estimates less precise than dry baselines.</span>
+<span id="cb9-164"><a href="#cb9-164" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Rank shifts $\neq$ confirmed passes:** A change in lap classification rank can come from pit-stop cycles, timing gaps, penalties, or DNFs rather than an on-track overtake.</span>
+<span id="cb9-165"><a href="#cb9-165" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Observational data (non-causal):** OLS estimates describe linear associations in historical race data and do not isolate causal effects of rain or track temperature.</span>
+<span id="cb9-166"><a href="#cb9-166" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-167"><a href="#cb9-167" aria-hidden="true" tabindex="-1"></a><span class="fu">### Next Steps</span></span>
+<span id="cb9-168"><a href="#cb9-168" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>Add pit-stop indicators, tire compound stints, and safety-car/VSC periods to separate strategic rank shifts from racing passes.</span>
+<span id="cb9-169"><a href="#cb9-169" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>Test race-level or mixed-effects specifications that account for correlation among laps within the same race.</span>
+<span id="cb9-170"><a href="#cb9-170" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-171"><a href="#cb9-171" aria-hidden="true" tabindex="-1"></a>---</span>
+<span id="cb9-172"><a href="#cb9-172" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-173"><a href="#cb9-173" aria-hidden="true" tabindex="-1"></a><span class="fu">## 5. Group Contributions &amp; AI Assistance Disclosure</span></span>
+<span id="cb9-174"><a href="#cb9-174" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-175"><a href="#cb9-175" aria-hidden="true" tabindex="-1"></a><span class="fu">### Group Contributions</span></span>
+<span id="cb9-176"><a href="#cb9-176" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Trieste Cerny:** Repository setup, data pipeline/cleaning contributions, multi-season driver support, interactive Streamlit app first tab development including gifs, and Quarto report/site work.</span>
+<span id="cb9-177"><a href="#cb9-177" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Sarah Cerny:** Weather data acquisition/cleaning, exploratory visualizations and weather comparisons, modeling/analysis work, interactive Streamlit app development and Quarto report/site work.</span>
+<span id="cb9-178"><a href="#cb9-178" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-179"><a href="#cb9-179" aria-hidden="true" tabindex="-1"></a><span class="fu">### AI Assistance Disclosure</span></span>
+<span id="cb9-180"><a href="#cb9-180" aria-hidden="true" tabindex="-1"></a>We used AI assistance to help structure code for our Streamlit app, and debug Quarto issues. All code, figures, numbers, and interpretations were checked and verified by us against <span class="in">`data/processed/race_laps_weather.csv.gz`</span> and the <span class="in">`f1_weather`</span> package.</span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->

@@ -77,7 +77,7 @@ weather_summary
 #| label: fig-weather-impact
 #| fig-cap: "Mean lap-to-lap position change (±95% CI) in wet versus dry race conditions across 2023–2026."
 fig_weather = plot_weather_impact(df)
-fig_weather.figure
+plt.close(fig_weather.figure)
 ```
 
 * **Sample imbalance:** Across 104,130 driver-laps in 93 races, wet laps make up a relatively small share of total racing compared with dry laps, so wet-condition estimates carry wider confidence intervals.
@@ -89,7 +89,7 @@ fig_weather.figure
 #| label: fig-circuit-overtakes
 #| fig-cap: "Cumulative lap-to-lap rank movement by circuit/event across 2023–2026."
 fig_circuit = plot_circuit_overtakes(df)
-fig_circuit.figure
+plt.close(fig_circuit.figure)
 ```
 
 * **Circuit differences:** Cumulative rank movement varies substantially across circuits and Grand Prix events. High totals reflect a mix of overtaking opportunities, pit-stop strategy windows, safety-car periods, and retirements rather than wheel-to-wheel passes alone.
@@ -127,7 +127,7 @@ ax.set_title(f"Lap-by-Lap Position Trace: {race_title}")
 ax.spines["top"].set_visible(False)
 ax.spines["right"].set_visible(False)
 fig.tight_layout()
-fig
+plt.close(fig)
 ```
 
 ### Exploratory OLS Weather Model
@@ -161,8 +161,8 @@ Across **93 Grand Prix races** (**104,130 driver-laps**) from **2023 to 2026**, 
 ## 5. Group Contributions & AI Assistance Disclosure
 
 ### Group Contributions
-* **Trieste Cerny:** Repository setup, data pipeline/cleaning contributions, multi-season driver support, interactive Streamlit app development, and Quarto report/site work.
-* **Sarah Cerny:** Weather data acquisition/cleaning, exploratory visualizations and weather comparisons, modeling/analysis work, and Quarto report/site work.
+* **Trieste Cerny:** Repository setup, data pipeline/cleaning contributions, multi-season driver support, interactive Streamlit app first tab development including gifs, and Quarto report/site work.
+* **Sarah Cerny:** Weather data acquisition/cleaning, exploratory visualizations and weather comparisons, modeling/analysis work, interactive Streamlit app development and Quarto report/site work.
 
 ### AI Assistance Disclosure
-We used AI assistance to help structure code for our Streamlit app, debug plotting/app/Quarto issues, and organize prose. All code, figures, numbers, and interpretations were checked and verified by us against `data/processed/race_laps_weather.csv.gz` and the `f1_weather` package.
+We used AI assistance to help structure code for our Streamlit app, and debug Quarto issues. All code, figures, numbers, and interpretations were checked and verified by us against `data/processed/race_laps_weather.csv.gz` and the `f1_weather` package.
