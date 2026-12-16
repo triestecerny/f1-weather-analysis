@@ -207,7 +207,7 @@ Across **93 Grand Prix races** (**104,130 driver-laps**) from **2023 to 2026**, 
 
 ### Group Contributions
 * **Trieste Cerny:** Repository setup, data pipeline/cleaning contributions, multi-season driver support, interactive Streamlit app first tab development including GIFs, and Quarto report/site work.
-* **Sarah Cerny:** Weather data acquisition/cleaning, exploratory visualizations and weather comparisons, modeling/analysis work, interactive Streamlit app development, and Quarto report/site work.
+* **Sarah Cerny:** Weather data acquisition/cleaning, exploratory visualizations and weather comparisons, modeling/analysis work, interactive Streamlit app development specifically tab 2 and 3, and Quarto report/site work.
 
 ### AI Assistance Disclosure
 We used AI assistance to help structure code for our Streamlit app and debug Quarto issues. All code, figures, numbers, and interpretations were checked and verified by us against `data/processed/race_laps_weather.csv.gz` and the `f1_weather` package.

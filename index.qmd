@@ -11,7 +11,7 @@ code-tools: false
 How much does wet weather actually shake up the running order in Formula 1? We built a custom multi-season telemetry and weather pipeline (`f1_weather`) spanning **104,130 driver-laps across 93 races (2023–2026)** to measure how track conditions relate to lap-to-lap position shifts.
 
 [Read Technical Report](report.qmd){.btn-f1}
-[Explore Interactive Streamlit App](https://f1-weather-analysis.streamlit.app){.btn-outline-light}
+[Explore Interactive Streamlit App](https://f1-weather-analysis-5avki23xvbvx4cdck9srpr.streamlit.app/){.btn-outline-light}
 [GitHub Repository](https://github.com/triestecerny/f1-weather-analysis){.btn-outline-light}
 :::
 
@@ -60,7 +60,7 @@ Drivers Tracked Across Teams
 | **[Technical Report](report.qmd)** | Full narrative: motivating question, API data collection & timestamp alignment, wet vs. dry visualizations, exploratory OLS regression, limitations, and team contributions. |
 | **[Package Reference](reference.qmd)** | User-facing documentation for the `f1_weather` Python package—modules, public functions, inputs, return schemas, and assumptions. |
 | **[Getting Started Tutorial](tutorial.qmd)** | Step-by-step reproducible walkthrough showing how to install `f1_weather` with `uv`, load the compressed dataset, and generate summaries and figures. |
-| **[Interactive Streamlit App](https://f1-weather-analysis.streamlit.app)** | Filter by season (`2023–2026`), circuit, driver, or dry/wet weather; inspect lap-by-lap position traces; and run live OLS subsets. |
+| **[Interactive Streamlit App](https://f1-weather-analysis-5avki23xvbvx4cdck9srpr.streamlit.app/)** | Filter by season (`2023–2026`), circuit, driver, or dry/wet weather; inspect lap-by-lap position traces; and run live OLS subsets. |
 | **[Dataset & Source Code](https://github.com/triestecerny/f1-weather-analysis)** | Complete `src/f1_weather/` package, `uv.lock` environment, and compressed analysis snapshot (`data/processed/race_laps_weather.csv.gz`). |
 
 ## Motivating Question
