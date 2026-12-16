@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>reference – F1 and the Weather</title>
+<title>Package Reference – F1 and the Weather</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -110,6 +110,35 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 </head>
 
@@ -164,19 +193,224 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#quick-guide-by-task" id="toc-quick-guide-by-task" class="nav-link active" data-scroll-target="#quick-guide-by-task">Quick Guide by Task</a></li>
+  <li><a href="#data-alignment" id="toc-data-alignment" class="nav-link" data-scroll-target="#data-alignment">1. Data Alignment</a>
+  <ul class="collapse">
+  <li><a href="#build_analysis_tablelaps-weather-tolerance10min" id="toc-build_analysis_tablelaps-weather-tolerance10min" class="nav-link" data-scroll-target="#build_analysis_tablelaps-weather-tolerance10min"><code>build_analysis_table(laps, weather, tolerance="10min")</code></a></li>
+  </ul></li>
+  <li><a href="#position-volatility-weather-summaries" id="toc-position-volatility-weather-summaries" class="nav-link" data-scroll-target="#position-volatility-weather-summaries">2. Position Volatility &amp; Weather Summaries</a>
+  <ul class="collapse">
+  <li><a href="#calculate_overtakelaps" id="toc-calculate_overtakelaps" class="nav-link" data-scroll-target="#calculate_overtakelaps"><code>calculate_overtake(laps)</code></a></li>
+  <li><a href="#weather_comparisondata-outcomepositions_gained" id="toc-weather_comparisondata-outcomepositions_gained" class="nav-link" data-scroll-target="#weather_comparisondata-outcomepositions_gained"><code>weather_comparison(data, outcome="positions_gained")</code></a></li>
+  </ul></li>
+  <li><a href="#exploratory-modeling" id="toc-exploratory-modeling" class="nav-link" data-scroll-target="#exploratory-modeling">3. Exploratory Modeling</a>
+  <ul class="collapse">
+  <li><a href="#fit_weather_modeldata-outcomepositions_gained" id="toc-fit_weather_modeldata-outcomepositions_gained" class="nav-link" data-scroll-target="#fit_weather_modeldata-outcomepositions_gained"><code>fit_weather_model(data, outcome="positions_gained")</code></a></li>
+  </ul></li>
+  <li><a href="#visualization" id="toc-visualization" class="nav-link" data-scroll-target="#visualization">4. Visualization</a>
+  <ul class="collapse">
+  <li><a href="#plot_weather_impactdata-outcomepositions_gained-axnone" id="toc-plot_weather_impactdata-outcomepositions_gained-axnone" class="nav-link" data-scroll-target="#plot_weather_impactdata-outcomepositions_gained-axnone"><code>plot_weather_impact(data, outcome="positions_gained", ax=None)</code></a></li>
+  <li><a href="#plot_circuit_overtakesdata-axnone" id="toc-plot_circuit_overtakesdata-axnone" class="nav-link" data-scroll-target="#plot_circuit_overtakesdata-axnone"><code>plot_circuit_overtakes(data, ax=None)</code></a></li>
+  </ul></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/triestecerny/f1-weather-analysis/blob/main/reference.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/triestecerny/f1-weather-analysis/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"><h1 class="title display-7"></h1></header><div class="quarto-title-block"><div class="quarto-title-tools-only"><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title">Package Reference</h1><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
+<p class="subtitle lead">User-Facing API Documentation for f1_weather</p>
+</div>
 
 
 
+<div class="quarto-title-meta">
 
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>The <code>f1_weather</code> package provides functions to align track weather with lap timing data, measure lap-to-lap driver position changes, summarize wet versus dry race conditions, estimate an exploratory OLS model, and generate summary plots.</p>
+<section id="quick-guide-by-task" class="level2">
+<h2 class="anchored" data-anchor-id="quick-guide-by-task">Quick Guide by Task</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Task</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Align raw lap and weather tables by timestamp</td>
+<td><code>build_analysis_table()</code></td>
+</tr>
+<tr class="even">
+<td>Compute lap-to-lap position changes</td>
+<td><code>calculate_overtake()</code></td>
+</tr>
+<tr class="odd">
+<td>Summarize dry vs.&nbsp;wet race metrics</td>
+<td><code>weather_comparison()</code></td>
+</tr>
+<tr class="even">
+<td>Fit an exploratory OLS weather model</td>
+<td><code>fit_weather_model()</code></td>
+</tr>
+<tr class="odd">
+<td>Plot wet vs.&nbsp;dry position changes</td>
+<td><code>plot_weather_impact()</code></td>
+</tr>
+<tr class="even">
+<td>Plot cumulative rank shifts by circuit</td>
+<td><code>plot_circuit_overtakes()</code></td>
+</tr>
+</tbody>
+</table>
+<hr>
+</section>
+<section id="data-alignment" class="level2">
+<h2 class="anchored" data-anchor-id="data-alignment">1. Data Alignment</h2>
+<section id="build_analysis_tablelaps-weather-tolerance10min" class="level3">
+<h3 class="anchored" data-anchor-id="build_analysis_tablelaps-weather-tolerance10min"><code>build_analysis_table(laps, weather, tolerance="10min")</code></h3>
+<p>Matches each driver-lap to the most recent weather observation recorded at or before lap completion (<code>merge_asof(..., direction="backward")</code>) within each <code>session_key</code>.</p>
+<ul>
+<li><strong>Arguments:</strong>
+<ul>
+<li><code>laps</code> (<code>pd.DataFrame</code>): Race lap table with <code>session_key</code>, <code>driver_id</code>, <code>lap_number</code>, <code>position</code>, and lap timestamp.</li>
+<li><code>weather</code> (<code>pd.DataFrame</code>): Weather sensor table with <code>session_key</code>, weather timestamp, <code>rain</code>, and temperature columns.</li>
+<li><code>tolerance</code> (<code>str</code>, default <code>"10min"</code>): Maximum backward time window allowed when matching weather to a lap.</li>
+</ul></li>
+<li><strong>Returns:</strong> <code>pd.DataFrame</code> — merged driver-lap table with aligned weather columns.</li>
+<li><strong>Assumptions:</strong> Both tables share matching <code>session_key</code> values and valid UTC timestamps.</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> f1_weather <span class="im">import</span> build_analysis_table</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>laps <span class="op">=</span> pd.read_csv(<span class="st">"data/raw/openf1_race_laps.csv"</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>weather <span class="op">=</span> pd.read_csv(<span class="st">"data/raw/openf1_race_weather.csv"</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>aligned_df <span class="op">=</span> build_analysis_table(laps, weather)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<hr>
+</section>
+</section>
+<section id="position-volatility-weather-summaries" class="level2">
+<h2 class="anchored" data-anchor-id="position-volatility-weather-summaries">2. Position Volatility &amp; Weather Summaries</h2>
+<section id="calculate_overtakelaps" class="level3">
+<h3 class="anchored" data-anchor-id="calculate_overtakelaps"><code>calculate_overtake(laps)</code></h3>
+<p>Calculates lap-to-lap driver rank shifts within each race session and driver stint.</p>
+<ul>
+<li><strong>Arguments:</strong>
+<ul>
+<li><code>laps</code> (<code>pd.DataFrame</code>): Analysis table with <code>driver_id</code>, <code>lap_number</code>, and <code>position</code> (plus <code>session_key</code> for multi-race tables).</li>
+</ul></li>
+<li><strong>Returns:</strong> <code>pd.DataFrame</code> — copy of <code>laps</code> adding <code>positions_gained</code> (<span class="math inline">\(\text{position}_{t-1} - \text{position}_t\)</span>, signed) and <code>overtakes</code> (<span class="math inline">\(\vert{}\text{position}_{t-1} - \text{position}_t\vert{}\)</span>, absolute rank movement).</li>
+<li><strong>Assumptions:</strong> Lap 1 and rows following missing positions are excluded from lag differences rather than imputed. Rank shifts reflect classification changes (including pit stops and DNFs), not confirmed on-track passes.</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> f1_weather <span class="im">import</span> calculate_overtake</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">"data/processed/race_laps_weather.csv.gz"</span>)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>df_metrics <span class="op">=</span> calculate_overtake(df)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="weather_comparisondata-outcomepositions_gained" class="level3">
+<h3 class="anchored" data-anchor-id="weather_comparisondata-outcomepositions_gained"><code>weather_comparison(data, outcome="positions_gained")</code></h3>
+<p>Computes sample count, mean, median, and standard deviation of a lap-level metric across <code>"Dry"</code> (<code>rain == False</code>) and <code>"Wet"</code> (<code>rain == True</code>) laps.</p>
+<ul>
+<li><strong>Arguments:</strong>
+<ul>
+<li><code>data</code> (<code>pd.DataFrame</code>): Prepared dataset containing <code>rain</code> and <code>outcome</code> (or <code>position</code> columns to derive it).</li>
+<li><code>outcome</code> (<code>str</code>, default <code>"positions_gained"</code>): Column to summarize (<code>"positions_gained"</code> or <code>"overtakes"</code>).</li>
+</ul></li>
+<li><strong>Returns:</strong> <code>pd.DataFrame</code> — two-row summary table with columns <code>weather</code>, <code>count</code>, <code>mean</code>, <code>median</code>, and <code>std</code>.</li>
+<li><strong>Assumptions:</strong> <code>rain</code> is boolean; rows with missing <code>rain</code> or <code>outcome</code> values are dropped prior to aggregation.</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> f1_weather <span class="im">import</span> weather_comparison</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>summary <span class="op">=</span> weather_comparison(df_metrics, outcome<span class="op">=</span><span class="st">"positions_gained"</span>)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(summary)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<hr>
+</section>
+</section>
+<section id="exploratory-modeling" class="level2">
+<h2 class="anchored" data-anchor-id="exploratory-modeling">3. Exploratory Modeling</h2>
+<section id="fit_weather_modeldata-outcomepositions_gained" class="level3">
+<h3 class="anchored" data-anchor-id="fit_weather_modeldata-outcomepositions_gained"><code>fit_weather_model(data, outcome="positions_gained")</code></h3>
+<p>Fits an Ordinary Least Squares (OLS) regression relating recorded <code>rain</code> and circuit fixed effects to lap-level position changes using heteroscedasticity-robust (<code>HC3</code>) standard errors.</p>
+<ul>
+<li><strong>Arguments:</strong>
+<ul>
+<li><code>data</code> (<code>pd.DataFrame</code>): Prepared dataset with <code>rain</code>, circuit/event column (<code>event</code> or <code>circuit_short_name</code>), and <code>outcome</code>.</li>
+<li><code>outcome</code> (<code>str</code>, default <code>"positions_gained"</code>): Dependent variable to model.</li>
+</ul></li>
+<li><strong>Returns:</strong> <code>statsmodels</code> <code>RegressionResultsWrapper</code> — fitted OLS results object with <code>.summary()</code>, <code>.params</code>, and <code>.pvalues</code>.</li>
+<li><strong>Assumptions:</strong> Captures observational linear associations only; does not isolate causal weather effects or model within-race clustering.</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> f1_weather <span class="im">import</span> fit_weather_model</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> fit_weather_model(df_metrics)</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(model.summary())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<hr>
+</section>
+</section>
+<section id="visualization" class="level2">
+<h2 class="anchored" data-anchor-id="visualization">4. Visualization</h2>
+<section id="plot_weather_impactdata-outcomepositions_gained-axnone" class="level3">
+<h3 class="anchored" data-anchor-id="plot_weather_impactdata-outcomepositions_gained-axnone"><code>plot_weather_impact(data, outcome="positions_gained", ax=None)</code></h3>
+<p>Plots mean lap-level outcome with 95% confidence intervals and sample sizes (<span class="math inline">\(n\)</span>) for <code>"Dry"</code> versus <code>"Wet"</code> race laps.</p>
+<ul>
+<li><strong>Arguments:</strong>
+<ul>
+<li><code>data</code> (<code>pd.DataFrame</code>): Prepared dataset containing <code>rain</code> and <code>outcome</code> (or <code>position</code> columns to calculate it).</li>
+<li><code>outcome</code> (<code>str</code>, default <code>"positions_gained"</code>): Metric to plot (<code>"positions_gained"</code> or <code>"overtakes"</code>).</li>
+<li><code>ax</code> (<code>matplotlib.axes.Axes | None</code>, default <code>None</code>): Optional Matplotlib axes to draw onto.</li>
+</ul></li>
+<li><strong>Returns:</strong> <code>matplotlib.axes.Axes</code> — configured axes object (access the figure via <code>ax.figure</code>).</li>
+<li><strong>Assumptions:</strong> 95% confidence intervals (<code>1.96 * std / sqrt(n)</code>) treat lap observations as independent within weather groups.</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> f1_weather <span class="im">import</span> plot_weather_impact</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> plot_weather_impact(df_metrics, outcome<span class="op">=</span><span class="st">"overtakes"</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>ax.figure.savefig(<span class="st">"weather_volatility.png"</span>, dpi<span class="op">=</span><span class="dv">150</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="plot_circuit_overtakesdata-axnone" class="level3">
+<h3 class="anchored" data-anchor-id="plot_circuit_overtakesdata-axnone"><code>plot_circuit_overtakes(data, ax=None)</code></h3>
+<p>Plots a horizontal bar chart ranking circuits/events by cumulative lap-to-lap rank movement (<code>overtakes</code>).</p>
+<ul>
+<li><strong>Arguments:</strong>
+<ul>
+<li><code>data</code> (<code>pd.DataFrame</code>): Prepared dataset with <code>event</code> (or <code>circuit_short_name</code>) and <code>overtakes</code> (or <code>position</code> columns to calculate it).</li>
+<li><code>ax</code> (<code>matplotlib.axes.Axes | None</code>, default <code>None</code>): Optional Matplotlib axes to draw onto.</li>
+</ul></li>
+<li><strong>Returns:</strong> <code>matplotlib.axes.Axes</code> — configured axes object (access the figure via <code>ax.figure</code>).</li>
+<li><strong>Assumptions:</strong> Sums rank shifts across all races present in <code>data</code> for each circuit, so venues appearing in more seasons naturally accumulate higher totals.</li>
+</ul>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> f1_weather <span class="im">import</span> plot_circuit_overtakes</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> plot_circuit_overtakes(df_metrics)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>ax.figure.savefig(<span class="st">"circuit_volatility.png"</span>, dpi<span class="op">=</span><span class="dv">150</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 
 
 <!-- -->
 
+</section>
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -630,7 +864,142 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     }
   });
   </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Package Reference"</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "User-Facing API Documentation for f1_weather"</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co">  html:</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="co">    toc: true</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>The <span class="in">`f1_weather`</span> package provides functions to align track weather with lap timing data, measure lap-to-lap driver position changes, summarize wet versus dry race conditions, estimate an exploratory OLS model, and generate summary plots.</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="fu">## Quick Guide by Task</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Task <span class="pp">|</span> Function <span class="pp">|</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="pp">|---|---|</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Align raw lap and weather tables by timestamp <span class="pp">|</span> <span class="in">`build_analysis_table()`</span> <span class="pp">|</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Compute lap-to-lap position changes <span class="pp">|</span> <span class="in">`calculate_overtake()`</span> <span class="pp">|</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Summarize dry vs. wet race metrics <span class="pp">|</span> <span class="in">`weather_comparison()`</span> <span class="pp">|</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Fit an exploratory OLS weather model <span class="pp">|</span> <span class="in">`fit_weather_model()`</span> <span class="pp">|</span></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Plot wet vs. dry position changes <span class="pp">|</span> <span class="in">`plot_weather_impact()`</span> <span class="pp">|</span></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Plot cumulative rank shifts by circuit <span class="pp">|</span> <span class="in">`plot_circuit_overtakes()`</span> <span class="pp">|</span></span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>---</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a><span class="fu">## 1. Data Alignment</span></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a><span class="fu">### `build_analysis_table(laps, weather, tolerance="10min")`</span></span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>Matches each driver-lap to the most recent weather observation recorded at or before lap completion (<span class="in">`merge_asof(..., direction="backward")`</span>) within each <span class="in">`session_key`</span>.</span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Arguments:**</span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a><span class="ss">  * </span><span class="in">`laps`</span> (<span class="in">`pd.DataFrame`</span>): Race lap table with <span class="in">`session_key`</span>, <span class="in">`driver_id`</span>, <span class="in">`lap_number`</span>, <span class="in">`position`</span>, and lap timestamp.</span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a><span class="ss">  * </span><span class="in">`weather`</span> (<span class="in">`pd.DataFrame`</span>): Weather sensor table with <span class="in">`session_key`</span>, weather timestamp, <span class="in">`rain`</span>, and temperature columns.</span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a><span class="ss">  * </span><span class="in">`tolerance`</span> (<span class="in">`str`</span>, default <span class="in">`"10min"`</span>): Maximum backward time window allowed when matching weather to a lap.</span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Returns:** <span class="in">`pd.DataFrame`</span> — merged driver-lap table with aligned weather columns.</span>
+<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Assumptions:** Both tables share matching <span class="in">`session_key`</span> values and valid UTC timestamps.</span>
+<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> f1_weather <span class="im">import</span> build_analysis_table</span>
+<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-40"><a href="#cb7-40" aria-hidden="true" tabindex="-1"></a>laps <span class="op">=</span> pd.read_csv(<span class="st">"data/raw/openf1_race_laps.csv"</span>)</span>
+<span id="cb7-41"><a href="#cb7-41" aria-hidden="true" tabindex="-1"></a>weather <span class="op">=</span> pd.read_csv(<span class="st">"data/raw/openf1_race_weather.csv"</span>)</span>
+<span id="cb7-42"><a href="#cb7-42" aria-hidden="true" tabindex="-1"></a>aligned_df <span class="op">=</span> build_analysis_table(laps, weather)</span>
+<span id="cb7-43"><a href="#cb7-43" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb7-44"><a href="#cb7-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-45"><a href="#cb7-45" aria-hidden="true" tabindex="-1"></a>---</span>
+<span id="cb7-46"><a href="#cb7-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-47"><a href="#cb7-47" aria-hidden="true" tabindex="-1"></a><span class="fu">## 2. Position Volatility &amp; Weather Summaries</span></span>
+<span id="cb7-48"><a href="#cb7-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-49"><a href="#cb7-49" aria-hidden="true" tabindex="-1"></a><span class="fu">### `calculate_overtake(laps)`</span></span>
+<span id="cb7-50"><a href="#cb7-50" aria-hidden="true" tabindex="-1"></a>Calculates lap-to-lap driver rank shifts within each race session and driver stint.</span>
+<span id="cb7-51"><a href="#cb7-51" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-52"><a href="#cb7-52" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Arguments:**</span>
+<span id="cb7-53"><a href="#cb7-53" aria-hidden="true" tabindex="-1"></a><span class="ss">  * </span><span class="in">`laps`</span> (<span class="in">`pd.DataFrame`</span>): Analysis table with <span class="in">`driver_id`</span>, <span class="in">`lap_number`</span>, and <span class="in">`position`</span> (plus <span class="in">`session_key`</span> for multi-race tables).</span>
+<span id="cb7-54"><a href="#cb7-54" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Returns:** <span class="in">`pd.DataFrame`</span> — copy of <span class="in">`laps`</span> adding <span class="in">`positions_gained`</span> ($\text{position}_{t-1} - \text{position}_t$, signed) and `overtakes` ($\vert{}\text{position}_{t-1} - \text{position}_t\vert{}$, absolute rank movement).</span>
+<span id="cb7-55"><a href="#cb7-55" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Assumptions:** Lap 1 and rows following missing positions are excluded from lag differences rather than imputed. Rank shifts reflect classification changes (including pit stops and DNFs), not confirmed on-track passes.</span>
+<span id="cb7-56"><a href="#cb7-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-57"><a href="#cb7-57" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb7-58"><a href="#cb7-58" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb7-59"><a href="#cb7-59" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> f1_weather <span class="im">import</span> calculate_overtake</span>
+<span id="cb7-60"><a href="#cb7-60" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-61"><a href="#cb7-61" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">"data/processed/race_laps_weather.csv.gz"</span>)</span>
+<span id="cb7-62"><a href="#cb7-62" aria-hidden="true" tabindex="-1"></a>df_metrics <span class="op">=</span> calculate_overtake(df)</span>
+<span id="cb7-63"><a href="#cb7-63" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb7-64"><a href="#cb7-64" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-65"><a href="#cb7-65" aria-hidden="true" tabindex="-1"></a><span class="fu">### `weather_comparison(data, outcome="positions_gained")`</span></span>
+<span id="cb7-66"><a href="#cb7-66" aria-hidden="true" tabindex="-1"></a>Computes sample count, mean, median, and standard deviation of a lap-level metric across <span class="in">`"Dry"`</span> (<span class="in">`rain == False`</span>) and <span class="in">`"Wet"`</span> (<span class="in">`rain == True`</span>) laps.</span>
+<span id="cb7-67"><a href="#cb7-67" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-68"><a href="#cb7-68" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Arguments:**</span>
+<span id="cb7-69"><a href="#cb7-69" aria-hidden="true" tabindex="-1"></a><span class="ss">  * </span><span class="in">`data`</span> (<span class="in">`pd.DataFrame`</span>): Prepared dataset containing <span class="in">`rain`</span> and <span class="in">`outcome`</span> (or <span class="in">`position`</span> columns to derive it).</span>
+<span id="cb7-70"><a href="#cb7-70" aria-hidden="true" tabindex="-1"></a><span class="ss">  * </span><span class="in">`outcome`</span> (<span class="in">`str`</span>, default <span class="in">`"positions_gained"`</span>): Column to summarize (<span class="in">`"positions_gained"`</span> or <span class="in">`"overtakes"`</span>).</span>
+<span id="cb7-71"><a href="#cb7-71" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Returns:** <span class="in">`pd.DataFrame`</span> — two-row summary table with columns <span class="in">`weather`</span>, <span class="in">`count`</span>, <span class="in">`mean`</span>, <span class="in">`median`</span>, and <span class="in">`std`</span>.</span>
+<span id="cb7-72"><a href="#cb7-72" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Assumptions:** <span class="in">`rain`</span> is boolean; rows with missing <span class="in">`rain`</span> or <span class="in">`outcome`</span> values are dropped prior to aggregation.</span>
+<span id="cb7-73"><a href="#cb7-73" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-74"><a href="#cb7-74" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb7-75"><a href="#cb7-75" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> f1_weather <span class="im">import</span> weather_comparison</span>
+<span id="cb7-76"><a href="#cb7-76" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-77"><a href="#cb7-77" aria-hidden="true" tabindex="-1"></a>summary <span class="op">=</span> weather_comparison(df_metrics, outcome<span class="op">=</span><span class="st">"positions_gained"</span>)</span>
+<span id="cb7-78"><a href="#cb7-78" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(summary)</span>
+<span id="cb7-79"><a href="#cb7-79" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb7-80"><a href="#cb7-80" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-81"><a href="#cb7-81" aria-hidden="true" tabindex="-1"></a>---</span>
+<span id="cb7-82"><a href="#cb7-82" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-83"><a href="#cb7-83" aria-hidden="true" tabindex="-1"></a><span class="fu">## 3. Exploratory Modeling</span></span>
+<span id="cb7-84"><a href="#cb7-84" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-85"><a href="#cb7-85" aria-hidden="true" tabindex="-1"></a><span class="fu">### `fit_weather_model(data, outcome="positions_gained")`</span></span>
+<span id="cb7-86"><a href="#cb7-86" aria-hidden="true" tabindex="-1"></a>Fits an Ordinary Least Squares (OLS) regression relating recorded <span class="in">`rain`</span> and circuit fixed effects to lap-level position changes using heteroscedasticity-robust (<span class="in">`HC3`</span>) standard errors.</span>
+<span id="cb7-87"><a href="#cb7-87" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-88"><a href="#cb7-88" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Arguments:**</span>
+<span id="cb7-89"><a href="#cb7-89" aria-hidden="true" tabindex="-1"></a><span class="ss">  * </span><span class="in">`data`</span> (<span class="in">`pd.DataFrame`</span>): Prepared dataset with <span class="in">`rain`</span>, circuit/event column (<span class="in">`event`</span> or <span class="in">`circuit_short_name`</span>), and <span class="in">`outcome`</span>.</span>
+<span id="cb7-90"><a href="#cb7-90" aria-hidden="true" tabindex="-1"></a><span class="ss">  * </span><span class="in">`outcome`</span> (<span class="in">`str`</span>, default <span class="in">`"positions_gained"`</span>): Dependent variable to model.</span>
+<span id="cb7-91"><a href="#cb7-91" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Returns:** <span class="in">`statsmodels`</span> <span class="in">`RegressionResultsWrapper`</span> — fitted OLS results object with <span class="in">`.summary()`</span>, <span class="in">`.params`</span>, and <span class="in">`.pvalues`</span>.</span>
+<span id="cb7-92"><a href="#cb7-92" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Assumptions:** Captures observational linear associations only; does not isolate causal weather effects or model within-race clustering.</span>
+<span id="cb7-93"><a href="#cb7-93" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-94"><a href="#cb7-94" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb7-95"><a href="#cb7-95" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> f1_weather <span class="im">import</span> fit_weather_model</span>
+<span id="cb7-96"><a href="#cb7-96" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-97"><a href="#cb7-97" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> fit_weather_model(df_metrics)</span>
+<span id="cb7-98"><a href="#cb7-98" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(model.summary())</span>
+<span id="cb7-99"><a href="#cb7-99" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb7-100"><a href="#cb7-100" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-101"><a href="#cb7-101" aria-hidden="true" tabindex="-1"></a>---</span>
+<span id="cb7-102"><a href="#cb7-102" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-103"><a href="#cb7-103" aria-hidden="true" tabindex="-1"></a><span class="fu">## 4. Visualization</span></span>
+<span id="cb7-104"><a href="#cb7-104" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-105"><a href="#cb7-105" aria-hidden="true" tabindex="-1"></a><span class="fu">### `plot_weather_impact(data, outcome="positions_gained", ax=None)`</span></span>
+<span id="cb7-106"><a href="#cb7-106" aria-hidden="true" tabindex="-1"></a>Plots mean lap-level outcome with 95% confidence intervals and sample sizes ($n$) for <span class="in">`"Dry"`</span> versus <span class="in">`"Wet"`</span> race laps.</span>
+<span id="cb7-107"><a href="#cb7-107" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-108"><a href="#cb7-108" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Arguments:**</span>
+<span id="cb7-109"><a href="#cb7-109" aria-hidden="true" tabindex="-1"></a><span class="ss">  * </span><span class="in">`data`</span> (<span class="in">`pd.DataFrame`</span>): Prepared dataset containing <span class="in">`rain`</span> and <span class="in">`outcome`</span> (or <span class="in">`position`</span> columns to calculate it).</span>
+<span id="cb7-110"><a href="#cb7-110" aria-hidden="true" tabindex="-1"></a><span class="ss">  * </span><span class="in">`outcome`</span> (<span class="in">`str`</span>, default <span class="in">`"positions_gained"`</span>): Metric to plot (<span class="in">`"positions_gained"`</span> or <span class="in">`"overtakes"`</span>).</span>
+<span id="cb7-111"><a href="#cb7-111" aria-hidden="true" tabindex="-1"></a><span class="ss">  * </span><span class="in">`ax`</span> (<span class="in">`matplotlib.axes.Axes | None`</span>, default <span class="in">`None`</span>): Optional Matplotlib axes to draw onto.</span>
+<span id="cb7-112"><a href="#cb7-112" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Returns:** <span class="in">`matplotlib.axes.Axes`</span> — configured axes object (access the figure via <span class="in">`ax.figure`</span>).</span>
+<span id="cb7-113"><a href="#cb7-113" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Assumptions:** 95% confidence intervals (<span class="in">`1.96 * std / sqrt(n)`</span>) treat lap observations as independent within weather groups.</span>
+<span id="cb7-114"><a href="#cb7-114" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-115"><a href="#cb7-115" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb7-116"><a href="#cb7-116" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> f1_weather <span class="im">import</span> plot_weather_impact</span>
+<span id="cb7-117"><a href="#cb7-117" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-118"><a href="#cb7-118" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> plot_weather_impact(df_metrics, outcome<span class="op">=</span><span class="st">"overtakes"</span>)</span>
+<span id="cb7-119"><a href="#cb7-119" aria-hidden="true" tabindex="-1"></a>ax.figure.savefig(<span class="st">"weather_volatility.png"</span>, dpi<span class="op">=</span><span class="dv">150</span>)</span>
+<span id="cb7-120"><a href="#cb7-120" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb7-121"><a href="#cb7-121" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-122"><a href="#cb7-122" aria-hidden="true" tabindex="-1"></a><span class="fu">### `plot_circuit_overtakes(data, ax=None)`</span></span>
+<span id="cb7-123"><a href="#cb7-123" aria-hidden="true" tabindex="-1"></a>Plots a horizontal bar chart ranking circuits/events by cumulative lap-to-lap rank movement (<span class="in">`overtakes`</span>).</span>
+<span id="cb7-124"><a href="#cb7-124" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-125"><a href="#cb7-125" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Arguments:**</span>
+<span id="cb7-126"><a href="#cb7-126" aria-hidden="true" tabindex="-1"></a><span class="ss">  * </span><span class="in">`data`</span> (<span class="in">`pd.DataFrame`</span>): Prepared dataset with <span class="in">`event`</span> (or <span class="in">`circuit_short_name`</span>) and <span class="in">`overtakes`</span> (or <span class="in">`position`</span> columns to calculate it).</span>
+<span id="cb7-127"><a href="#cb7-127" aria-hidden="true" tabindex="-1"></a><span class="ss">  * </span><span class="in">`ax`</span> (<span class="in">`matplotlib.axes.Axes | None`</span>, default <span class="in">`None`</span>): Optional Matplotlib axes to draw onto.</span>
+<span id="cb7-128"><a href="#cb7-128" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Returns:** <span class="in">`matplotlib.axes.Axes`</span> — configured axes object (access the figure via <span class="in">`ax.figure`</span>).</span>
+<span id="cb7-129"><a href="#cb7-129" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>**Assumptions:** Sums rank shifts across all races present in <span class="in">`data`</span> for each circuit, so venues appearing in more seasons naturally accumulate higher totals.</span>
+<span id="cb7-130"><a href="#cb7-130" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-131"><a href="#cb7-131" aria-hidden="true" tabindex="-1"></a><span class="in">```python</span></span>
+<span id="cb7-132"><a href="#cb7-132" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> f1_weather <span class="im">import</span> plot_circuit_overtakes</span>
+<span id="cb7-133"><a href="#cb7-133" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-134"><a href="#cb7-134" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> plot_circuit_overtakes(df_metrics)</span>
+<span id="cb7-135"><a href="#cb7-135" aria-hidden="true" tabindex="-1"></a>ax.figure.savefig(<span class="st">"circuit_volatility.png"</span>, dpi<span class="op">=</span><span class="dv">150</span>)</span>
+<span id="cb7-136"><a href="#cb7-136" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 <footer class="footer">
@@ -640,7 +1009,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>   
     <div class="nav-footer-center">
       &nbsp;
-    <div class="toc-actions"><ul><li><a href="https://github.com/triestecerny/f1-weather-analysis/blob/main/reference.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/triestecerny/f1-weather-analysis/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/triestecerny/f1-weather-analysis/blob/main/reference.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/triestecerny/f1-weather-analysis/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
     <div class="nav-footer-right">
       <ul class="footer-items list-unstyled">
     <li class="nav-item">

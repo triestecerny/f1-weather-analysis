@@ -1,0 +1,136 @@
+---
+title: "Package Reference"
+subtitle: "User-Facing API Documentation for f1_weather"
+format:
+  html:
+    toc: true
+---
+
+The `f1_weather` package provides functions to align track weather with lap timing data, measure lap-to-lap driver position changes, summarize wet versus dry race conditions, estimate an exploratory OLS model, and generate summary plots.
+
+## Quick Guide by Task
+
+| Task | Function |
+|---|---|
+| Align raw lap and weather tables by timestamp | `build_analysis_table()` |
+| Compute lap-to-lap position changes | `calculate_overtake()` |
+| Summarize dry vs. wet race metrics | `weather_comparison()` |
+| Fit an exploratory OLS weather model | `fit_weather_model()` |
+| Plot wet vs. dry position changes | `plot_weather_impact()` |
+| Plot cumulative rank shifts by circuit | `plot_circuit_overtakes()` |
+
+---
+
+## 1. Data Alignment
+
+### `build_analysis_table(laps, weather, tolerance="10min")`
+Matches each driver-lap to the most recent weather observation recorded at or before lap completion (`merge_asof(..., direction="backward")`) within each `session_key`.
+
+* **Arguments:**
+  * `laps` (`pd.DataFrame`): Race lap table with `session_key`, `driver_id`, `lap_number`, `position`, and lap timestamp.
+  * `weather` (`pd.DataFrame`): Weather sensor table with `session_key`, weather timestamp, `rain`, and temperature columns.
+  * `tolerance` (`str`, default `"10min"`): Maximum backward time window allowed when matching weather to a lap.
+* **Returns:** `pd.DataFrame` — merged driver-lap table with aligned weather columns.
+* **Assumptions:** Both tables share matching `session_key` values and valid UTC timestamps.
+
+```python
+import pandas as pd
+from f1_weather import build_analysis_table
+
+laps = pd.read_csv("data/raw/openf1_race_laps.csv")
+weather = pd.read_csv("data/raw/openf1_race_weather.csv")
+aligned_df = build_analysis_table(laps, weather)
+```
+
+---
+
+## 2. Position Volatility & Weather Summaries
+
+### `calculate_overtake(laps)`
+Calculates lap-to-lap driver rank shifts within each race session and driver stint.
+
+* **Arguments:**
+  * `laps` (`pd.DataFrame`): Analysis table with `driver_id`, `lap_number`, and `position` (plus `session_key` for multi-race tables).
+* **Returns:** `pd.DataFrame` — copy of `laps` adding `positions_gained` ($\text{position}_{t-1} - \text{position}_t$, signed) and `overtakes` ($\vert{}\text{position}_{t-1} - \text{position}_t\vert{}$, absolute rank movement).
+* **Assumptions:** Lap 1 and rows following missing positions are excluded from lag differences rather than imputed. Rank shifts reflect classification changes (including pit stops and DNFs), not confirmed on-track passes.
+
+```python
+import pandas as pd
+from f1_weather import calculate_overtake
+
+df = pd.read_csv("data/processed/race_laps_weather.csv.gz")
+df_metrics = calculate_overtake(df)
+```
+
+### `weather_comparison(data, outcome="positions_gained")`
+Computes sample count, mean, median, and standard deviation of a lap-level metric across `"Dry"` (`rain == False`) and `"Wet"` (`rain == True`) laps.
+
+* **Arguments:**
+  * `data` (`pd.DataFrame`): Prepared dataset containing `rain` and `outcome` (or `position` columns to derive it).
+  * `outcome` (`str`, default `"positions_gained"`): Column to summarize (`"positions_gained"` or `"overtakes"`).
+* **Returns:** `pd.DataFrame` — two-row summary table with columns `weather`, `count`, `mean`, `median`, and `std`.
+* **Assumptions:** `rain` is boolean; rows with missing `rain` or `outcome` values are dropped prior to aggregation.
+
+```python
+from f1_weather import weather_comparison
+
+summary = weather_comparison(df_metrics, outcome="positions_gained")
+print(summary)
+```
+
+---
+
+## 3. Exploratory Modeling
+
+### `fit_weather_model(data, outcome="positions_gained")`
+Fits an Ordinary Least Squares (OLS) regression relating recorded `rain` and circuit fixed effects to lap-level position changes using heteroscedasticity-robust (`HC3`) standard errors.
+
+* **Arguments:**
+  * `data` (`pd.DataFrame`): Prepared dataset with `rain`, circuit/event column (`event` or `circuit_short_name`), and `outcome`.
+  * `outcome` (`str`, default `"positions_gained"`): Dependent variable to model.
+* **Returns:** `statsmodels` `RegressionResultsWrapper` — fitted OLS results object with `.summary()`, `.params`, and `.pvalues`.
+* **Assumptions:** Captures observational linear associations only; does not isolate causal weather effects or model within-race clustering.
+
+```python
+from f1_weather import fit_weather_model
+
+model = fit_weather_model(df_metrics)
+print(model.summary())
+```
+
+---
+
+## 4. Visualization
+
+### `plot_weather_impact(data, outcome="positions_gained", ax=None)`
+Plots mean lap-level outcome with 95% confidence intervals and sample sizes ($n$) for `"Dry"` versus `"Wet"` race laps.
+
+* **Arguments:**
+  * `data` (`pd.DataFrame`): Prepared dataset containing `rain` and `outcome` (or `position` columns to calculate it).
+  * `outcome` (`str`, default `"positions_gained"`): Metric to plot (`"positions_gained"` or `"overtakes"`).
+  * `ax` (`matplotlib.axes.Axes | None`, default `None`): Optional Matplotlib axes to draw onto.
+* **Returns:** `matplotlib.axes.Axes` — configured axes object (access the figure via `ax.figure`).
+* **Assumptions:** 95% confidence intervals (`1.96 * std / sqrt(n)`) treat lap observations as independent within weather groups.
+
+```python
+from f1_weather import plot_weather_impact
+
+ax = plot_weather_impact(df_metrics, outcome="overtakes")
+ax.figure.savefig("weather_volatility.png", dpi=150)
+```
+
+### `plot_circuit_overtakes(data, ax=None)`
+Plots a horizontal bar chart ranking circuits/events by cumulative lap-to-lap rank movement (`overtakes`).
+
+* **Arguments:**
+  * `data` (`pd.DataFrame`): Prepared dataset with `event` (or `circuit_short_name`) and `overtakes` (or `position` columns to calculate it).
+  * `ax` (`matplotlib.axes.Axes | None`, default `None`): Optional Matplotlib axes to draw onto.
+* **Returns:** `matplotlib.axes.Axes` — configured axes object (access the figure via `ax.figure`).
+* **Assumptions:** Sums rank shifts across all races present in `data` for each circuit, so venues appearing in more seasons naturally accumulate higher totals.
+
+```python
+from f1_weather import plot_circuit_overtakes
+
+ax = plot_circuit_overtakes(df_metrics)
+ax.figure.savefig("circuit_volatility.png", dpi=150)
+```

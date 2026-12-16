@@ -1,0 +1,76 @@
+---
+title: "Tutorial"
+subtitle: "Getting Started with f1_weather in 5 Minutes"
+format:
+  html:
+    toc: true
+---
+
+This step-by-step guide walks through installing `f1_weather`, loading the 2023–2026 Formula 1 lap-and-weather dataset, comparing dry vs. wet position changes, making a plot, and running the exploratory regression model.
+
+## Step 1: Install the Package
+
+Clone the [f1-weather-analysis repository](https://github.com/triestecerny/f1-weather-analysis) and install the package with `uv`:
+
+```bash
+git clone [https://github.com/triestecerny/f1-weather-analysis.git](https://github.com/triestecerny/f1-weather-analysis.git)
+cd f1-weather-analysis
+uv sync
+```
+
+## Step 2: Load the Dataset
+
+The repository includes a ready-to-use snapshot (`data/processed/race_laps_weather.csv.gz`) with **104,130 driver-laps** across **93 Grand Prix races (2023–2026)**, so you don't need API keys or long downloads to get started:
+
+```{python}
+from IPython.display import display
+import matplotlib.pyplot as plt
+import pandas as pd
+
+from f1_weather import (
+    calculate_overtake,
+    fit_weather_model,
+    plot_weather_impact,
+    weather_comparison,
+)
+
+df = pd.read_csv("data/processed/race_laps_weather.csv.gz")
+df[["season", "event", "driver_id", "lap_number", "position", "rain"]].head()
+```
+
+## Step 3: Compare Wet vs. Dry Laps
+
+Use `calculate_overtake()` to compute lap-to-lap position shifts, then pass the table to `weather_comparison()` to see summary statistics for dry versus wet laps:
+
+```{python}
+df_metrics = calculate_overtake(df)
+weather_comparison(df_metrics)
+```
+
+## Step 4: Plot Position Volatility by Weather
+
+Pass `df_metrics` to `plot_weather_impact()` to visualize mean lap-to-lap rank movement (`outcome="overtakes"`) with 95% confidence intervals:
+
+```{python}
+#| fig-cap: "Mean lap-to-lap position movement (±95% CI) in dry vs. wet race conditions."
+ax = plot_weather_impact(df_metrics, outcome="overtakes")
+display(ax.figure)
+plt.close(ax.figure)
+```
+
+## Step 5: Fit the Exploratory Weather Model
+
+Finally, run `fit_weather_model()` to estimate the linear association between recorded rain and lap-level position changes while controlling for circuit fixed effects:
+
+```{python}
+model = fit_weather_model(df_metrics)
+print(model.summary().tables[1])
+```
+
+## Next: Explore Races Interactively
+
+To filter by season, circuit, or individual driver—and view lap-by-lap race position traces—launch the Streamlit app:
+
+```bash
+uv run streamlit run app/streamlit_app.py
+```

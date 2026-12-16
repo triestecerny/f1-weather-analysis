@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>tutorial – F1 and the Weather</title>
+<title>Tutorial – F1 and the Weather</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -64,7 +64,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </style>
 
 
-<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="site_libs/quarto-nav/quarto-nav.js"></script>
 <script src="site_libs/quarto-nav/headroom.min.js"></script>
 <script src="site_libs/clipboard/clipboard.min.js"></script>
 <script src="site_libs/quarto-search/autocomplete.umd.js"></script>
@@ -109,6 +109,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   }
 }</script>
 <style>html{ scroll-behavior: smooth; }</style>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
 
 
 </head>
@@ -164,19 +167,261 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#step-1-install-the-package" id="toc-step-1-install-the-package" class="nav-link active" data-scroll-target="#step-1-install-the-package">Step 1: Install the Package</a></li>
+  <li><a href="#step-2-load-the-dataset" id="toc-step-2-load-the-dataset" class="nav-link" data-scroll-target="#step-2-load-the-dataset">Step 2: Load the Dataset</a></li>
+  <li><a href="#step-3-compare-wet-vs.-dry-laps" id="toc-step-3-compare-wet-vs.-dry-laps" class="nav-link" data-scroll-target="#step-3-compare-wet-vs.-dry-laps">Step 3: Compare Wet vs.&nbsp;Dry Laps</a></li>
+  <li><a href="#step-4-plot-position-volatility-by-weather" id="toc-step-4-plot-position-volatility-by-weather" class="nav-link" data-scroll-target="#step-4-plot-position-volatility-by-weather">Step 4: Plot Position Volatility by Weather</a></li>
+  <li><a href="#step-5-fit-the-exploratory-weather-model" id="toc-step-5-fit-the-exploratory-weather-model" class="nav-link" data-scroll-target="#step-5-fit-the-exploratory-weather-model">Step 5: Fit the Exploratory Weather Model</a></li>
+  <li><a href="#next-explore-races-interactively" id="toc-next-explore-races-interactively" class="nav-link" data-scroll-target="#next-explore-races-interactively">Next: Explore Races Interactively</a></li>
+  </ul>
+<div class="toc-actions"><ul><li><a href="https://github.com/triestecerny/f1-weather-analysis/blob/main/tutorial.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/triestecerny/f1-weather-analysis/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content"><header id="title-block-header" class="quarto-title-block"><h1 class="title display-7"></h1></header><div class="quarto-title-block"><div class="quarto-title-tools-only"><button type="button" class="btn code-tools-button" id="quarto-code-tools-source"><i class="bi"></i> Code</button></div></div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<div class="quarto-title-block"><div><h1 class="title">Tutorial</h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Code</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Show All Code</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Hide All Code</a></li><li><hr class="dropdown-divider"></li><li><a id="quarto-view-source" class="dropdown-item" href="javascript:void(0)" role="button">View Source</a></li></ul></div></div>
+<p class="subtitle lead">Getting Started with f1_weather in 5 Minutes</p>
+</div>
 
 
 
+<div class="quarto-title-meta">
 
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>This step-by-step guide walks through installing <code>f1_weather</code>, loading the 2023–2026 Formula 1 lap-and-weather dataset, comparing dry vs.&nbsp;wet position changes, making a plot, and running the exploratory regression model.</p>
+<section id="step-1-install-the-package" class="level2">
+<h2 class="anchored" data-anchor-id="step-1-install-the-package">Step 1: Install the Package</h2>
+<p>Clone the <a href="https://github.com/triestecerny/f1-weather-analysis">f1-weather-analysis repository</a> and install the package with <code>uv</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone <span class="pp">[</span><span class="ss">https://github.com/triestecerny/f1</span><span class="pp">-</span><span class="ss">weather</span><span class="pp">-</span><span class="ss">analysis.git</span><span class="pp">]</span><span class="er">(</span><span class="ex">https://github.com/triestecerny/f1-weather-analysis.git</span><span class="kw">)</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> f1-weather-analysis</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</section>
+<section id="step-2-load-the-dataset" class="level2">
+<h2 class="anchored" data-anchor-id="step-2-load-the-dataset">Step 2: Load the Dataset</h2>
+<p>The repository includes a ready-to-use snapshot (<code>data/processed/race_laps_weather.csv.gz</code>) with <strong>104,130 driver-laps</strong> across <strong>93 Grand Prix races (2023–2026)</strong>, so you don’t need API keys or long downloads to get started:</p>
+<div id="09540cc7" class="cell" data-execution_count="1">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> IPython.display <span class="im">import</span> display</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> f1_weather <span class="im">import</span> (</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    calculate_overtake,</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    fit_weather_model,</span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    plot_weather_impact,</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    weather_comparison,</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">"data/processed/race_laps_weather.csv.gz"</span>)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>df[[<span class="st">"season"</span>, <span class="st">"event"</span>, <span class="st">"driver_id"</span>, <span class="st">"lap_number"</span>, <span class="st">"position"</span>, <span class="st">"rain"</span>]].head()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display" data-execution_count="1">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">season</th>
+<th data-quarto-table-cell-role="th">event</th>
+<th data-quarto-table-cell-role="th">driver_id</th>
+<th data-quarto-table-cell-role="th">lap_number</th>
+<th data-quarto-table-cell-role="th">position</th>
+<th data-quarto-table-cell-role="th">rain</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>2023</td>
+<td>Austin</td>
+<td>1</td>
+<td>1</td>
+<td>5.0</td>
+<td>False</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>2023</td>
+<td>Austin</td>
+<td>1</td>
+<td>2</td>
+<td>5.0</td>
+<td>False</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">2</th>
+<td>2023</td>
+<td>Austin</td>
+<td>1</td>
+<td>3</td>
+<td>5.0</td>
+<td>False</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">3</th>
+<td>2023</td>
+<td>Austin</td>
+<td>1</td>
+<td>4</td>
+<td>5.0</td>
+<td>False</td>
+</tr>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">4</th>
+<td>2023</td>
+<td>Austin</td>
+<td>1</td>
+<td>5</td>
+<td>5.0</td>
+<td>False</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="step-3-compare-wet-vs.-dry-laps" class="level2">
+<h2 class="anchored" data-anchor-id="step-3-compare-wet-vs.-dry-laps">Step 3: Compare Wet vs.&nbsp;Dry Laps</h2>
+<p>Use <code>calculate_overtake()</code> to compute lap-to-lap position shifts, then pass the table to <code>weather_comparison()</code> to see summary statistics for dry versus wet laps:</p>
+<div id="cf0df745" class="cell" data-execution_count="2">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>df_metrics <span class="op">=</span> calculate_overtake(df)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>weather_comparison(df_metrics)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display" data-execution_count="2">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">weather</th>
+<th data-quarto-table-cell-role="th">count</th>
+<th data-quarto-table-cell-role="th">mean</th>
+<th data-quarto-table-cell-role="th">median</th>
+<th data-quarto-table-cell-role="th">std</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th data-quarto-table-cell-role="th">0</th>
+<td>Dry</td>
+<td>101271</td>
+<td>0.008472</td>
+<td>0.0</td>
+<td>0.879704</td>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">1</th>
+<td>Wet</td>
+<td>2859</td>
+<td>0.024484</td>
+<td>0.0</td>
+<td>1.222641</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="step-4-plot-position-volatility-by-weather" class="level2">
+<h2 class="anchored" data-anchor-id="step-4-plot-position-volatility-by-weather">Step 4: Plot Position Volatility by Weather</h2>
+<p>Pass <code>df_metrics</code> to <code>plot_weather_impact()</code> to visualize mean lap-to-lap rank movement (<code>outcome="overtakes"</code>) with 95% confidence intervals:</p>
+<div id="11228cca" class="cell" data-execution_count="3">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> plot_weather_impact(df_metrics, outcome<span class="op">=</span><span class="st">"overtakes"</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>display(ax.figure)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>plt.close(ax.figure)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="tutorial_files/figure-html/cell-4-output-1.png" width="712" height="421" class="figure-img"></p>
+<figcaption>Mean lap-to-lap position movement (±95% CI) in dry vs.&nbsp;wet race conditions.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="step-5-fit-the-exploratory-weather-model" class="level2">
+<h2 class="anchored" data-anchor-id="step-5-fit-the-exploratory-weather-model">Step 5: Fit the Exploratory Weather Model</h2>
+<p>Finally, run <code>fit_weather_model()</code> to estimate the linear association between recorded rain and lap-level position changes while controlling for circuit fixed effects:</p>
+<div id="9bf46a00" class="cell" data-execution_count="4">
+<details open="" class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> fit_weather_model(df_metrics)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(model.summary().tables[<span class="dv">1</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>==================================================================================================
+                                     coef    std err          z      P&gt;|z|      [0.025      0.975]
+--------------------------------------------------------------------------------------------------
+Intercept                          0.0070      0.014      0.487      0.626      -0.021       0.035
+C(event)[T.Baku]                   0.0051      0.019      0.274      0.784      -0.032       0.042
+C(event)[T.Catalunya]              0.0027      0.019      0.139      0.890      -0.035       0.041
+C(event)[T.Hungaroring]           -0.0018      0.018     -0.099      0.921      -0.037       0.034
+C(event)[T.Imola]                  0.0004      0.022      0.018      0.986      -0.042       0.043
+C(event)[T.Interlagos]            -0.0031      0.019     -0.157      0.875      -0.041       0.035
+C(event)[T.Jeddah]                -0.0011      0.019     -0.060      0.952      -0.039       0.036
+C(event)[T.Kuala Lumpur]           0.0367      0.048      0.758      0.448      -0.058       0.132
+C(event)[T.Las Vegas]          -6.163e-05      0.023     -0.003      0.998      -0.045       0.045
+C(event)[T.Lusail]                 0.0010      0.024      0.041      0.967      -0.045       0.047
+C(event)[T.Madring]               -0.0070      0.024     -0.289      0.773      -0.054       0.040
+C(event)[T.Melbourne]              0.0152      0.019      0.817      0.414      -0.021       0.052
+C(event)[T.Mexico City]           -0.0029      0.018     -0.161      0.872      -0.038       0.032
+C(event)[T.Miami]                  0.0007      0.018      0.036      0.971      -0.036       0.037
+C(event)[T.Monte Carlo]            0.0037      0.015      0.238      0.812      -0.027       0.034
+C(event)[T.Montreal]               0.0106      0.018      0.576      0.564      -0.025       0.047
+C(event)[T.Monza]                 -0.0010      0.020     -0.050      0.960      -0.040       0.038
+C(event)[T.Sakhir]                -0.0006      0.026     -0.025      0.980      -0.052       0.051
+C(event)[T.Shanghai]              -0.0007      0.022     -0.031      0.976      -0.044       0.043
+C(event)[T.Silverstone]            0.0080      0.020      0.401      0.689      -0.031       0.047
+C(event)[T.Singapore]              0.0002      0.017      0.012      0.990      -0.034       0.034
+C(event)[T.Spa-Francorchamps]     -0.0050      0.022     -0.224      0.823      -0.049       0.039
+C(event)[T.Spielberg]             -0.0018      0.018     -0.099      0.921      -0.038       0.034
+C(event)[T.Suzuka]                 0.0019      0.020      0.095      0.924      -0.037       0.040
+C(event)[T.Yas Marina Circuit]    -0.0039      0.022     -0.179      0.858      -0.046       0.039
+C(event)[T.Zandvoort]              0.0013      0.019      0.071      0.944      -0.036       0.039
+rain                               0.0138      0.024      0.578      0.563      -0.033       0.061
+==================================================================================================</code></pre>
+</div>
+</div>
+</section>
+<section id="next-explore-races-interactively" class="level2">
+<h2 class="anchored" data-anchor-id="next-explore-races-interactively">Next: Explore Races Interactively</h2>
+<p>To filter by season, circuit, or individual driver—and view lap-by-lap race position traces—launch the Streamlit app:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run streamlit run app/streamlit_app.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 
 
 <!-- -->
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -630,7 +875,83 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     }
   });
   </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"></code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> "Tutorial"</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> "Getting Started with f1_weather in 5 Minutes"</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="co">  html:</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="co">    toc: true</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>This step-by-step guide walks through installing <span class="in">`f1_weather`</span>, loading the 2023–2026 Formula 1 lap-and-weather dataset, comparing dry vs. wet position changes, making a plot, and running the exploratory regression model.</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="fu">## Step 1: Install the Package</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>Clone the <span class="co">[</span><span class="ot">f1-weather-analysis repository</span><span class="co">](https://github.com/triestecerny/f1-weather-analysis)</span> and install the package with <span class="in">`uv`</span>:</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="in">```bash</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone <span class="pp">[</span><span class="ss">https://github.com/triestecerny/f1</span><span class="pp">-</span><span class="ss">weather</span><span class="pp">-</span><span class="ss">analysis.git</span><span class="pp">]</span><span class="er">(</span><span class="ex">https://github.com/triestecerny/f1-weather-analysis.git</span><span class="kw">)</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> f1-weather-analysis</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a><span class="fu">## Step 2: Load the Dataset</span></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>The repository includes a ready-to-use snapshot (<span class="in">`data/processed/race_laps_weather.csv.gz`</span>) with **104,130 driver-laps** across **93 Grand Prix races (2023–2026)**, so you don't need API keys or long downloads to get started:</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> IPython.display <span class="im">import</span> display</span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> f1_weather <span class="im">import</span> (</span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a>    calculate_overtake,</span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a>    fit_weather_model,</span>
+<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a>    plot_weather_impact,</span>
+<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a>    weather_comparison,</span>
+<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.read_csv(<span class="st">"data/processed/race_laps_weather.csv.gz"</span>)</span>
+<span id="cb8-40"><a href="#cb8-40" aria-hidden="true" tabindex="-1"></a>df[[<span class="st">"season"</span>, <span class="st">"event"</span>, <span class="st">"driver_id"</span>, <span class="st">"lap_number"</span>, <span class="st">"position"</span>, <span class="st">"rain"</span>]].head()</span>
+<span id="cb8-41"><a href="#cb8-41" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-42"><a href="#cb8-42" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-43"><a href="#cb8-43" aria-hidden="true" tabindex="-1"></a><span class="fu">## Step 3: Compare Wet vs. Dry Laps</span></span>
+<span id="cb8-44"><a href="#cb8-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-45"><a href="#cb8-45" aria-hidden="true" tabindex="-1"></a>Use <span class="in">`calculate_overtake()`</span> to compute lap-to-lap position shifts, then pass the table to <span class="in">`weather_comparison()`</span> to see summary statistics for dry versus wet laps:</span>
+<span id="cb8-46"><a href="#cb8-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-49"><a href="#cb8-49" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb8-50"><a href="#cb8-50" aria-hidden="true" tabindex="-1"></a>df_metrics <span class="op">=</span> calculate_overtake(df)</span>
+<span id="cb8-51"><a href="#cb8-51" aria-hidden="true" tabindex="-1"></a>weather_comparison(df_metrics)</span>
+<span id="cb8-52"><a href="#cb8-52" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-53"><a href="#cb8-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-54"><a href="#cb8-54" aria-hidden="true" tabindex="-1"></a><span class="fu">## Step 4: Plot Position Volatility by Weather</span></span>
+<span id="cb8-55"><a href="#cb8-55" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-56"><a href="#cb8-56" aria-hidden="true" tabindex="-1"></a>Pass <span class="in">`df_metrics`</span> to <span class="in">`plot_weather_impact()`</span> to visualize mean lap-to-lap rank movement (<span class="in">`outcome="overtakes"`</span>) with 95% confidence intervals:</span>
+<span id="cb8-57"><a href="#cb8-57" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-60"><a href="#cb8-60" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb8-61"><a href="#cb8-61" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: "Mean lap-to-lap position movement (±95% CI) in dry vs. wet race conditions."</span></span>
+<span id="cb8-62"><a href="#cb8-62" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> plot_weather_impact(df_metrics, outcome<span class="op">=</span><span class="st">"overtakes"</span>)</span>
+<span id="cb8-63"><a href="#cb8-63" aria-hidden="true" tabindex="-1"></a>display(ax.figure)</span>
+<span id="cb8-64"><a href="#cb8-64" aria-hidden="true" tabindex="-1"></a>plt.close(ax.figure)</span>
+<span id="cb8-65"><a href="#cb8-65" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-66"><a href="#cb8-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-67"><a href="#cb8-67" aria-hidden="true" tabindex="-1"></a><span class="fu">## Step 5: Fit the Exploratory Weather Model</span></span>
+<span id="cb8-68"><a href="#cb8-68" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-69"><a href="#cb8-69" aria-hidden="true" tabindex="-1"></a>Finally, run <span class="in">`fit_weather_model()`</span> to estimate the linear association between recorded rain and lap-level position changes while controlling for circuit fixed effects:</span>
+<span id="cb8-70"><a href="#cb8-70" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-73"><a href="#cb8-73" aria-hidden="true" tabindex="-1"></a><span class="in">```{python}</span></span>
+<span id="cb8-74"><a href="#cb8-74" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> fit_weather_model(df_metrics)</span>
+<span id="cb8-75"><a href="#cb8-75" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(model.summary().tables[<span class="dv">1</span>])</span>
+<span id="cb8-76"><a href="#cb8-76" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb8-77"><a href="#cb8-77" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-78"><a href="#cb8-78" aria-hidden="true" tabindex="-1"></a><span class="fu">## Next: Explore Races Interactively</span></span>
+<span id="cb8-79"><a href="#cb8-79" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-80"><a href="#cb8-80" aria-hidden="true" tabindex="-1"></a>To filter by season, circuit, or individual driver—and view lap-by-lap race position traces—launch the Streamlit app:</span>
+<span id="cb8-81"><a href="#cb8-81" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-82"><a href="#cb8-82" aria-hidden="true" tabindex="-1"></a><span class="in">```bash</span></span>
+<span id="cb8-83"><a href="#cb8-83" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run streamlit run app/streamlit_app.py</span>
+<span id="cb8-84"><a href="#cb8-84" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+</code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 <footer class="footer">
@@ -640,7 +961,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>   
     <div class="nav-footer-center">
       &nbsp;
-    <div class="toc-actions"><ul><li><a href="https://github.com/triestecerny/f1-weather-analysis/blob/main/tutorial.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/triestecerny/f1-weather-analysis/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
+    <div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/triestecerny/f1-weather-analysis/blob/main/tutorial.qmd" class="toc-action"><i class="bi bi-github"></i>View source</a></li><li><a href="https://github.com/triestecerny/f1-weather-analysis/issues/new" class="toc-action"><i class="bi empty"></i>Report an issue</a></li></ul></div></div>
     <div class="nav-footer-right">
       <ul class="footer-items list-unstyled">
     <li class="nav-item">
